@@ -102,3 +102,21 @@ body[data-league] .kps-sub a{font-size:16px;letter-spacing:.03em}
 @media(max-width:699px){.kps-mls,.kps-b{font-size:19px;min-height:54px}}
 @media(max-width:600px){.pnbar-in{gap:8px}.pnbar-in span.t b{display:block;font-size:17px;line-height:1.05}.pnbar-in span.t{font-size:13.5px;line-height:1.3}.pnbar-in a{padding:6px 12px;font-size:17px}.pnbar-in .pn-dot{width:12px;height:12px}}
 @media(max-width:600px){.pnbar-in{flex-wrap:wrap;gap:8px 10px}.pnbar-in span.t{flex:1 1 0;min-width:0}.pnbar-in span.t b{white-space:normal}.pnbar-in a{flex:1 1 100%;order:3;text-align:center}}
+
+
+/* ---- Added: article box (Pitchside Notes) extra prominence + button bar polish. Added-only, nothing above removed. ---- */
+.pnbox{position:relative}
+.pnbox::before{content:"";position:absolute;inset:-2px;border-radius:28px;background:linear-gradient(135deg,var(--brand),var(--gold));opacity:.18;z-index:-1;filter:blur(6px)}
+.pnbox .pn-live{box-shadow:0 2px 10px rgba(244,180,0,.35)}
+@media(prefers-reduced-motion:no-preference){
+  .pnbox{animation:kpboxpulse 3.2s ease-in-out infinite}
+}
+@keyframes kpboxpulse{0%,100%{box-shadow:0 1px 2px rgba(6,42,32,.05),0 8px 24px rgba(6,42,32,.06)}50%{box-shadow:0 1px 2px rgba(6,42,32,.05),0 10px 30px rgba(11,143,99,.18)}}
+
+/* MLS / league hub button bar: clearer colour, spacing and current-page highlight */
+.kphubbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 0}
+.kphubbar b{color:var(--brand-d);margin-right:4px;font-family:var(--cond);letter-spacing:.03em;text-transform:uppercase;font-size:14px}
+.kphubbar a{border:1.5px solid var(--line);background:#fff;color:var(--mut);border-radius:999px;padding:7px 15px;font-weight:600;transition:background .15s,color .15s,border-color .15s}
+.kphubbar a:hover{background:var(--brand);border-color:var(--brand);color:#fff}
+.kphubbar .sp{flex:1 1 auto}
+@media(max-width:600px){.kphubbar{gap:5px}.kphubbar a{padding:6px 12px;font-size:13.5px}}
