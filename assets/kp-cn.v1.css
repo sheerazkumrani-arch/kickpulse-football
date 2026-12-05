@@ -1,0 +1,13 @@
+/* KickPulse: compact club-navigation block for league pages (Premier League, La Liga, Serie A,
+   Bundesliga, Saudi Pro League) that have one or more dedicated marquee club pages.
+   New, additive file - does not touch any existing class or page. */
+.kpcn{margin:18px 0 26px;padding:18px 20px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--brand,#0b8f63);border-radius:22px;box-shadow:var(--shadow)}
+.kpcn h2{margin:0 0 4px;font-family:var(--cond,"Barlow Condensed",Inter,sans-serif);font-weight:800;font-size:22px;letter-spacing:.015em;text-transform:uppercase;color:var(--dark,#062a20);line-height:1.15}
+.kpcn>p{margin:0 0 12px;color:var(--mut,#566a61);font-size:14px}
+.kpcn-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.kpcn-c{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--brand-soft,#e3f2ea);text-decoration:none;transition:background .15s,border-color .15s,transform .15s}
+.kpcn-c:hover{background:var(--brand,#0b8f63);border-color:var(--brand,#0b8f63);transform:translateY(-1px)}
+.kpcn-c b{font-family:var(--cond,"Barlow Condensed",Inter,sans-serif);font-size:16.5px;font-weight:700;letter-spacing:.01em;color:var(--dark,#062a20)}
+.kpcn-c span{font-size:12px;color:var(--mut,#566a61)}
+.kpcn-c:hover b,.kpcn-c:hover span{color:#fff}
+@media(max-width:480px){.kpcn-g{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
