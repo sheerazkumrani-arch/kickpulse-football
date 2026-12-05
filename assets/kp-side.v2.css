@@ -19,7 +19,13 @@
 @media(min-width:1180px){
 body[data-league]{padding-left:284px}
 body[data-league] .top,body[data-league] .pnbar{margin-left:-284px;padding-left:284px}
-body[data-league] .kphubbar{display:none}
+/* v3: scoped to MLS (usa.1) only. MLS is the one league whose big side-menu (nav.kps) already
+   has an expanded submenu (Live scores/Matches today/Results/Standings/Schedule/On TV/Playoffs/
+   Inter Miami), making its kphubbar a true duplicate. Every other league page (Premier League,
+   La Liga, Serie A, Bundesliga, Saudi Pro League, Champions League, etc.) has only a plain button
+   in nav.kps with no submenu, so their kphubbar is the ONLY visible path to league/club sub-pages
+   (e.g. Man United, Liverpool, Barcelona, Al Nassr) and must stay visible. */
+body[data-league="usa.1"] .kphubbar{display:none}
 body[data-league] .kps{position:fixed;left:14px;top:84px;bottom:14px;width:256px;z-index:30;background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 34px rgba(6,42,32,.1);overflow-y:auto}
 body[data-league] .kps-in{display:flex;flex-direction:column;flex-wrap:nowrap;gap:7px;padding:12px;margin:0;max-width:none}
 body[data-league] .kps-mls,body[data-league] .kps-b{width:100%}
