@@ -29,6 +29,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800;900&amp;display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800;900&amp;display=swap"></noscript>
 <link rel="stylesheet" href="/assets/kickpulse.846a68f1.min.css"><link rel="stylesheet" href="/assets/kp-polish.b2364a22.css"><link rel="stylesheet" href="/assets/kp-leagues.v4.css">
 <link rel="stylesheet" href="/assets/kp-side.v2.css">
+<link rel="stylesheet" href="/assets/kp-fx.v1.css">
+<link rel="stylesheet" href="/assets/kp-club.v2.css">
+<link rel="stylesheet" href="/assets/league-table.dc4fb3ad.css">
 <script src="/site-config.js"></script>
 <script defer src="/assets/boot.edab34b4.min.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"KickPulse","item":"https://kickpulse-football.vercel.app/"},{"@type":"ListItem","position":2,"name":"Barcelona live score","item":"https://kickpulse-football.vercel.app/barcelona-live-score/"}]}</script>
@@ -57,7 +60,7 @@
       <span class="chip live"><b id="cLive">0</b> live now</span>
       <span class="chip"><b id="cMatches">0</b> matches</span>
       <span class="chip"><b id="cLeagues">0</b> leagues</span>
-      <span class="chip" id="cUpd">Live scores</span>
+      <span class="chip" id="cUpd">Live scores</span> <a class="chip" href="#league-table">League table</a>
     </div>
     <div class="pagesh" id="shareBar"></div>
   </section>
@@ -82,6 +85,8 @@
 <section class="kpfx" id="kpfx" data-slug="esp.1" data-name="Barcelona" data-team="barcelona" aria-label="Barcelona results and upcoming matches"><h2>Barcelona results and upcoming matches</h2><div class="kpfx-g"><div class="kpfx-c"><h3>Recent Barcelona results</h3><div id="kpfxRes"><!--KP:FXRES--><p class="kpfx-empty">Loading recent Barcelona results...</p><!--/KP:FXRES--></div></div><div class="kpfx-c"><h3>Upcoming Barcelona matches</h3><div id="kpfxUp"><!--KP:FXUP--><p class="kpfx-empty">Loading upcoming Barcelona matches...</p><!--/KP:FXUP--></div></div></div><p class="kpcl-link"><a href="/la-liga-standings/">See the full league standings</a></p></section>
 
 
+<section class="kpcl" id="kpcl" data-slug="esp.1" data-team="barcelona" data-name="Barcelona" aria-label="Barcelona in the La Liga table"><h2>Barcelona in the La Liga table</h2><p class="kpcl-ans" id="kpclAns" data-ph="1"><!--KP:CLANS-->Loading the Barcelona table position...<!--/KP:CLANS--></p><div id="kpclCard"><!--KP:CLCARD--><!--/KP:CLCARD--></div><p class="kpcl-link"><a href="/la-liga-standings/">See the full La Liga standings</a></p></section>
+<section class="lt" id="league-table" data-team="barcelona" aria-label="La Liga table with Barcelona highlighted"><h2 id="ltTitle">La Liga table</h2><div id="ltIntro"><p>The current La Liga table, with points, wins, draws, losses and goal difference for every club. It updates automatically, and Barcelona's row is highlighted so you can find it at a glance.</p></div><div class="lt-head" id="ltHead"><h3>La Liga table</h3><small id="ltUpd">Updated automatically</small></div><div id="ltTable"><!--KP:TABLE--><div class="sk"></div><!--/KP:TABLE--></div></section>
 <section class="wrap seo" aria-label="About Barcelona live score">
   <h2>Camp Nou's slow return, and why Barcelona keeps needing financial 'levers'</h2>
   <p>Barcelona have spent the last two seasons playing in a stadium that is still being rebuilt around them. Camp Nou's renovation is aiming for a final capacity of roughly 105,000, which would make it the largest football stadium in Europe. The club returned there on 22 November 2025 at a partial capacity of around 45,000, then received an occupancy upgrade to 62,652 in March 2026. As of late 2026 the third tier remained closed, with a roof targeted for mid-2027 and reports suggesting part of the following season could be played at Montju&iuml;c before Camp Nou's full return &mdash; though this project has slipped before, so any specific date should be treated as provisional rather than fixed.</p>
@@ -95,7 +100,7 @@
   <h2>About this page</h2>
   <p>KickPulse is a scores website and is not affiliated with Barcelona, La Liga or UEFA. We do not stream matches. The information comes from a public data feed, and it can be a little delayed or incomplete at times, so for official statements, check the club and the league.</p>
   <h2>Frequently asked questions</h2>
-  <h3>What does 'M&eacute;s que un club' actually mean?</h3><p>It translates to 'More than a club' and comes from a 1968 speech by club president Narc&iacute;s de Carreras. Over time it became tied to Barcelona's role as a symbol of Catalan identity, not just a football team.</p><h3>Why does Barcelona keep struggling to register new players?</h3><p>La Liga enforces a spending cap tied to each club's finances. Barcelona's post-pandemic debt has repeatedly pushed the club right up against that limit, forcing it to use asset sales and other financial moves, nicknamed 'palancas', to stay compliant.</p><h3>Is Camp Nou fully open yet?</h3><p>Not as of late 2026. The stadium reopened in November 2025 at partial capacity and was upgraded to roughly 62,652 in March 2026, but the third tier remains closed while construction continues, with a roof targeted for 2027.</p><h3>What makes La Masia different from a normal academy?</h3><p>La Masia has produced an unusually concentrated run of elite talent, including Messi, Xavi, Iniesta and more recently Lamine Yamal. In 2010 all three Ballon d'Or finalists had come through it in the same year.</p><h3>How young was Lamine Yamal when he started featuring in Ballon d'Or voting?</h3><p>He was the youngest player ever nominated, at 17, and became the first player to finish in the top ten of three straight Ballon d'Or editions before turning 20.</p><h2 style="margin-top:26px">More live scores</h2>
+  <h3>What does 'M&eacute;s que un club' actually mean?</h3><p>It translates to 'More than a club' and comes from a 1968 speech by club president Narc&iacute;s de Carreras. Over time it became tied to Barcelona's role as a symbol of Catalan identity, not just a football team.</p><h3>Why does Barcelona keep struggling to register new players?</h3><p>La Liga enforces a spending cap tied to each club's finances. Barcelona's post-pandemic debt has repeatedly pushed the club right up against that limit, forcing it to use asset sales and other financial moves, nicknamed 'palancas', to stay compliant.</p><h3>Is Camp Nou fully open yet?</h3><p>Not as of late 2026. The stadium reopened in November 2025 at partial capacity and was upgraded to roughly 62,652 in March 2026, but the third tier remains closed while construction continues, with a roof targeted for 2027.</p><h3>What makes La Masia different from a normal academy?</h3><p>La Masia has produced an unusually concentrated run of elite talent, including Messi, Xavi, Iniesta and more recently Lamine Yamal. In 2010 all three Ballon d'Or finalists had come through it in the same year.</p><h3>How young was Lamine Yamal when he started featuring in Ballon d'Or voting?</h3><p>He was the youngest player ever nominated, at 17, and became the first player to finish in the top ten of three straight Ballon d'Or editions before turning 20.</p><h2>More Barcelona pages on KickPulse</h2><p>Follow Barcelona in one place: <a href="#list">live scores</a> when a match is on, <a href="#kpfx">Barcelona results and fixtures</a> above, and the <a href="#league-table">La Liga standings and league table</a> with Barcelona highlighted. For the wider competition, see <a href="/la-liga-live-scores/">La Liga live scores</a>, <a href="/la-liga-schedule/">La Liga schedule</a> and <a href="/la-liga-standings/">La Liga standings</a>.</p><h2>More top clubs</h2><p><a href="/ac-milan-live-score/">AC Milan</a> &middot; <a href="/al-hilal-live-score/">Al Hilal</a> &middot; <a href="/al-nassr-live-score/">Al Nassr</a> &middot; <a href="/arsenal-live-score/">Arsenal</a> &middot; <a href="/bayern-munich-live-score/">Bayern Munich</a> &middot; <a href="/chelsea-live-score/">Chelsea</a> &middot; <a href="/liverpool-live-score/">Liverpool</a> &middot; <a href="/manchester-city-live-score/">Manchester City</a> &middot; <a href="/manchester-united-live-score/">Manchester United</a> &middot; <a href="/real-madrid-live-score/">Real Madrid</a></p><h2 style="margin-top:26px">More live scores</h2>
   <div class="links">
       <a href="/">All leagues</a>
       <a href="/real-madrid-live-score/">Real Madrid</a>
@@ -136,6 +141,9 @@
 
 <noscript><div class="wrap"><p class="notice">Please turn on JavaScript to see live scores.</p></div></noscript>
 <script defer src="/assets/app.e2b39741.v7.min.js"></script>
+<script defer src="/assets/league-table.b5e8a2e2.v2.js"></script>
 <script defer src="/assets/pn.v3.js"></script>
+<script defer src="/assets/kp-fixtures.v3.js"></script>
+<script defer src="/assets/kp-standings.v4.js"></script>
 </body>
 </html>

@@ -29,6 +29,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800;900&amp;display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Inter:wght@400;500;600;700;800;900&amp;display=swap"></noscript>
 <link rel="stylesheet" href="/assets/kickpulse.846a68f1.min.css"><link rel="stylesheet" href="/assets/kp-polish.b2364a22.css"><link rel="stylesheet" href="/assets/kp-leagues.v4.css">
 <link rel="stylesheet" href="/assets/kp-side.v2.css">
+<link rel="stylesheet" href="/assets/kp-fx.v1.css">
+<link rel="stylesheet" href="/assets/kp-club.v2.css">
+<link rel="stylesheet" href="/assets/league-table.dc4fb3ad.css">
 <script src="/site-config.js"></script>
 <script defer src="/assets/boot.edab34b4.min.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"KickPulse","item":"https://kickpulse-football.vercel.app/"},{"@type":"ListItem","position":2,"name":"Liverpool live score","item":"https://kickpulse-football.vercel.app/liverpool-live-score/"}]}</script>
@@ -57,7 +60,7 @@
       <span class="chip live"><b id="cLive">0</b> live now</span>
       <span class="chip"><b id="cMatches">0</b> matches</span>
       <span class="chip"><b id="cLeagues">0</b> leagues</span>
-      <span class="chip" id="cUpd">Live scores</span>
+      <span class="chip" id="cUpd">Live scores</span> <a class="chip" href="#league-table">League table</a>
     </div>
     <div class="pagesh" id="shareBar"></div>
   </section>
@@ -82,6 +85,8 @@
 <section class="kpfx" id="kpfx" data-slug="eng.1" data-name="Liverpool" data-team="liverpool" aria-label="Liverpool results and upcoming matches"><h2>Liverpool results and upcoming matches</h2><div class="kpfx-g"><div class="kpfx-c"><h3>Recent Liverpool results</h3><div id="kpfxRes"><!--KP:FXRES--><p class="kpfx-empty">Loading recent Liverpool results...</p><!--/KP:FXRES--></div></div><div class="kpfx-c"><h3>Upcoming Liverpool matches</h3><div id="kpfxUp"><!--KP:FXUP--><p class="kpfx-empty">Loading upcoming Liverpool matches...</p><!--/KP:FXUP--></div></div></div><p class="kpcl-link"><a href="/premier-league-standings/">See the full league standings</a></p></section>
 
 
+<section class="kpcl" id="kpcl" data-slug="eng.1" data-team="liverpool" data-name="Liverpool" aria-label="Liverpool in the Premier League table"><h2>Liverpool in the Premier League table</h2><p class="kpcl-ans" id="kpclAns" data-ph="1"><!--KP:CLANS-->Loading the Liverpool table position...<!--/KP:CLANS--></p><div id="kpclCard"><!--KP:CLCARD--><!--/KP:CLCARD--></div><p class="kpcl-link"><a href="/premier-league-standings/">See the full Premier League standings</a></p></section>
+<section class="lt" id="league-table" data-team="liverpool" aria-label="Premier League table with Liverpool highlighted"><h2 id="ltTitle">Premier League table</h2><div id="ltIntro"><p>The current Premier League table, with points, wins, draws, losses and goal difference for every club. It updates automatically, and Liverpool's row is highlighted so you can find it at a glance.</p></div><div class="lt-head" id="ltHead"><h3>Premier League table</h3><small id="ltUpd">Updated automatically</small></div><div id="ltTable"><!--KP:TABLE--><div class="sk"></div><!--/KP:TABLE--></div></section>
 <section class="wrap seo" aria-label="About Liverpool live score">
   <h2>A season shaped by loss</h2>
   <p>On 3 July 2025, Liverpool forward Diogo Jota and his brother Andr&eacute; Silva died in a car accident. The club retired Jota's squad number, 20, across every level of the club just over a week later. Liverpool began their 2025-26 title defence under Arne Slot with pre-match tributes to Jota at Anfield, carrying the loss into a season that was supposed to build on the previous year's Premier League title. It didn't: the title defence collapsed, Liverpool finished fifth, and Slot was dismissed on 30 May 2026. Andoni Iraola, previously at Bournemouth, was confirmed as his successor on 4 June 2026 ahead of the new season.</p>
@@ -95,7 +100,7 @@
   <h2>About this page</h2>
   <p>KickPulse is a scores website and is not affiliated with Liverpool or the Premier League. We do not stream matches. The information comes from a public data feed, and it can be a little delayed or incomplete at times, so for official statements, check the club and the league.</p>
   <h2>Frequently asked questions</h2>
-  <h3>Who was Diogo Jota, and why was his number retired?</h3><p>Jota was a Liverpool forward who died in a car accident alongside his brother in July 2025. The club retired his squad number, 20, across every level shortly afterwards as a permanent tribute.</p><h3>What happened at Hillsborough in 1989?</h3><p>A crowd crush at an FA Cup semi-final in Sheffield killed 96 Liverpool supporters. It remains one of the defining tragedies in English football history and shapes much of the club's public identity today.</p><h3>How did Liverpool come back to win the 2005 Champions League final?</h3><p>Liverpool trailed AC Milan 3-0 at half-time in Istanbul, scored three times in six second-half minutes to level it, then won on penalties &mdash; a result still known as the 'Miracle of Istanbul'.</p><h3>Why were English clubs banned from Europe after Heysel?</h3><p>A fatal crush caused by Liverpool fans before the 1985 European Cup final in Brussels killed 39 Juventus supporters, leading UEFA to ban English clubs from European competition for five years, six for Liverpool specifically.</p><h3>Why was Arne Slot sacked only a year after winning the league?</h3><p>Liverpool's title defence collapsed in 2025-26, a season also marked by the death of Diogo Jota, and the club finished fifth. Slot was dismissed in May 2026 and replaced by Andoni Iraola.</p><h2 style="margin-top:26px">More live scores</h2>
+  <h3>Who was Diogo Jota, and why was his number retired?</h3><p>Jota was a Liverpool forward who died in a car accident alongside his brother in July 2025. The club retired his squad number, 20, across every level shortly afterwards as a permanent tribute.</p><h3>What happened at Hillsborough in 1989?</h3><p>A crowd crush at an FA Cup semi-final in Sheffield killed 96 Liverpool supporters. It remains one of the defining tragedies in English football history and shapes much of the club's public identity today.</p><h3>How did Liverpool come back to win the 2005 Champions League final?</h3><p>Liverpool trailed AC Milan 3-0 at half-time in Istanbul, scored three times in six second-half minutes to level it, then won on penalties &mdash; a result still known as the 'Miracle of Istanbul'.</p><h3>Why were English clubs banned from Europe after Heysel?</h3><p>A fatal crush caused by Liverpool fans before the 1985 European Cup final in Brussels killed 39 Juventus supporters, leading UEFA to ban English clubs from European competition for five years, six for Liverpool specifically.</p><h3>Why was Arne Slot sacked only a year after winning the league?</h3><p>Liverpool's title defence collapsed in 2025-26, a season also marked by the death of Diogo Jota, and the club finished fifth. Slot was dismissed in May 2026 and replaced by Andoni Iraola.</p><h2>More Liverpool pages on KickPulse</h2><p>Follow Liverpool in one place: <a href="#list">live scores</a> when a match is on, <a href="#kpfx">Liverpool results and fixtures</a> above, and the <a href="#league-table">Premier League standings and league table</a> with Liverpool highlighted. For the wider competition, see <a href="/premier-league-live-scores/">Premier League live scores</a>, <a href="/premier-league-schedule/">Premier League schedule</a> and <a href="/premier-league-standings/">Premier League standings</a>.</p><h2>More top clubs</h2><p><a href="/ac-milan-live-score/">AC Milan</a> &middot; <a href="/al-hilal-live-score/">Al Hilal</a> &middot; <a href="/al-nassr-live-score/">Al Nassr</a> &middot; <a href="/arsenal-live-score/">Arsenal</a> &middot; <a href="/barcelona-live-score/">Barcelona</a> &middot; <a href="/bayern-munich-live-score/">Bayern Munich</a> &middot; <a href="/chelsea-live-score/">Chelsea</a> &middot; <a href="/manchester-city-live-score/">Manchester City</a> &middot; <a href="/manchester-united-live-score/">Manchester United</a> &middot; <a href="/real-madrid-live-score/">Real Madrid</a></p><h2 style="margin-top:26px">More live scores</h2>
   <div class="links">
       <a href="/">All leagues</a>
       <a href="/premier-league-live-scores/">Premier League</a><a href="/premier-league-standings/">Premier League standings</a><a href="/premier-league-schedule/">Premier League schedule</a>
@@ -123,6 +128,9 @@
 
 <noscript><div class="wrap"><p class="notice">Please turn on JavaScript to see live scores.</p></div></noscript>
 <script defer src="/assets/app.e2b39741.v7.min.js"></script>
+<script defer src="/assets/league-table.b5e8a2e2.v2.js"></script>
 <script defer src="/assets/pn.v3.js"></script>
+<script defer src="/assets/kp-fixtures.v3.js"></script>
+<script defer src="/assets/kp-standings.v4.js"></script>
 </body>
 </html>
