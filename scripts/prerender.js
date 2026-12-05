@@ -97,7 +97,10 @@ const watchdog = setTimeout(() => { done("time budget reached, finished with wha
       const tdP = tdm ? FX.collect(tdm[1], "", (u) => gj(u, 6000), { strict: true, nR: 1, nU: 12, maxBack: 3 }).catch(() => null) : Promise.resolve(null);
       const rsP = rsm ? FX.collect(rsm[1], "", (u) => gj(u, 6000), { strict: true, nR: 40, nU: 1, maxBack: 30, maxFwd: 3 }).catch(() => null) : Promise.resolve(null);
       const stm = /<section class="kpst" id="kpst"/.test(html), clm = html.match(/<section class="kpcl" id="kpcl" data-slug="[^"]+" data-team="([^"]*)" data-name="([^"]*)"/);
-      const stP = (stm || clm) ? getJson("https://site.api.espn.com/apis/v2/sports/soccer/usa.1/standings", 6000).then((r) => r.data).catch(() => null) : Promise.resolve(null);
+      // Bug fix: this used to always ask ESPN for MLS (usa.1) standings even on a non-MLS club card
+      // (e.g. Real Madrid, Barcelona). m[1] is this page's own league (already used for the big table
+      // below), so the club card now gets build-time data for its own competition.
+      const stP = (stm || clm) ? getJson("https://site.api.espn.com/apis/v2/sports/soccer/" + m[1] + "/standings", 6000).then((r) => r.data).catch(() => null) : Promise.resolve(null);
       const [sb, st] = await Promise.all([getJson(b + "site/v2/sports/soccer/" + m[1] + "/scoreboard", 6000), getJson(b + "v2/sports/soccer/" + m[1] + "/standings", 6000)]);
       let n = swap(swap(html, "MATCHES", matchesHtml(sb.data)), "TABLE", tableHtml(st.data));
       // If the dated ESPN requests fail at build time, fall back to what the plain scoreboard already returned.
@@ -109,7 +112,7 @@ const watchdog = setTimeout(() => { done("time budget reached, finished with wha
       if (td && tdm && td.all.length) { const v = MLS.today(td, Date.now()); n = swap(swap(n, "TDANS", esc(MLS.ans(v))), "TDTBL", MLS.tbl(v, "")); n = n.replace('id="kptdAns" data-ph="1"', 'id="kptdAns"'); }
       if (rs && rsm && rs.res.length) { n = swap(swap(n, "RESANS", esc(MLS.resAns(rs))), "RESLIST", MLS.resHtml(rs)); n = n.replace('id="kpresAns" data-ph="1"', 'id="kpresAns"'); }
       const sd = await stP;
-      if (sd && clm && STD.find(sd, clm[1])) { n = swap(swap(n, "CLANS", esc(STD.clubAns(sd, clm[1], clm[2]))), "CLCARD", STD.clubCard(sd, clm[1])); n = n.replace('id="kpclAns" data-ph="1"', 'id="kpclAns"'); }
+      if (sd && clm && STD.find(sd, clm[1])) { n = swap(swap(n, "CLANS", esc(STD.clubAns(sd, clm[1], clm[2], m[1]))), "CLCARD", STD.clubCard(sd, clm[1])); n = n.replace('id="kpclAns" data-ph="1"', 'id="kpclAns"'); }
       if (sd && stm && STD.groups(sd).length) { n = swap(swap(n, "STANS", esc(STD.ans(sd))), "STTBL", STD.tbl(sd)); n = n.replace('id="kpstAns" data-ph="1"', 'id="kpstAns"'); }
       if (n !== html && !/"dateModified"/.test(n)) n = n.replace(/\{"@type":"WebPage",/, '{"@type":"WebPage","dateModified":"' + BUILD_ISO + '",');
       if (n !== html) { fs.writeFileSync(f, n); ok++; }
