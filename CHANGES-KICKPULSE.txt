@@ -121,3 +121,20 @@ KickPulse update 22 (Nov 2026) - league codes, fresh HTML, SEO, domain, speed
 - Speed: every page loaded the Google Fonts CSS twice, once without blocking and once blocking. The build now keeps only the non-blocking link (plus a noscript copy). Look unchanged.
 - .github/workflows/indexnow.yml: also pings the 6 club pages. refresh.yml checked (hourly, needs VERCEL_DEPLOY_HOOK) - unchanged.
 - site-config.js languages checked: fr is set, ur is "" so the Urdu message stays hidden (assets/pn.v4.js). Nothing changed.
+
+
+== Update 23 ==
+- assets/app.e2b39741.v13.min.js: league pages now load matches from /api/scores FIRST (no parallel direct ESPN call). Direct ESPN only as fallback if /api fails. 'Next matches' box also uses /api. Fixes Search Console 'page resources could not be loaded' (site.api.espn.com XHR).
+- Build auto-uses the newest app version (v13). v12 can stay as backup.
+
+
+== Update 24 (Dec 2026) - fix marquee team pages (Real Madrid, Barcelona, Al Nassr, Al Hilal, Man Utd, Man City, Liverpool, Arsenal, Chelsea, Bayern Munich, AC Milan) ==
+- Cause of the broken "results and upcoming matches" table: these 11 pages were built from an older template and never got two files every MLS/club page already loads: assets/kp-fx.v1.css (styles the box) and assets/kp-fixtures.v3.js (keeps it refreshed in the browser). Without them the rows showed as plain unstyled text. Fixed by adding the same two tags these pages were missing. No change to any page that already had them (MLS, Inter Miami, LAFC, LA Galaxy, Seattle, Columbus, NYCFC, Atlanta).
+- New: each of the 11 pages now also has its own "club card" (#kpcl, same pattern as the MLS club pages) showing the team's live position, points, played, W-D-L and goal difference in its own league, and the full league table (#league-table) with that team's row highlighted.
+- Bug fix in scripts/prerender.js: the club card's build-time data fetch was hardcoded to ask ESPN for MLS (usa.1) standings no matter which team/league the card was for. It now asks for the page's own league, matching how the full table already worked. One line changed, confirmed the output for existing MLS club pages is unchanged (see assets/kp-standings.v4.js note below).
+- assets/kp-standings.v4.js (replaces v3 for the per-club/per-league card; the MLS conference table box keeps the exact same wording): the club card now reads its league from data-slug instead of always asking for MLS. When the slug is MLS (usa.1) or left out, wording and output are byte-for-byte identical to v3 — verified against the existing LAFC/Inter Miami club cards.
+- assets/league-table.b5e8a2e2.v4.js (replaces v3 everywhere, auto-picked by the build like previous versions): adds an opt-in "lt-me" class to a team's own row in the full table, only when #league-table carries a data-team attribute. No existing page sets that attribute, so this is a pure addition - every current page renders exactly as before.
+- assets/kp-club.v2.css (new; existing MLS club pages keep kp-club.v1.css untouched): adds the small highlight style for the "lt-me" row.
+- Internal linking: each of the 11 pages now has a "More <Team> pages" block (live scores / fixtures and results / league table, all anchored on the same page) plus a "More top clubs" block cross-linking the other 10 marquee team pages, matching the existing MLS "More MLS clubs" pattern. No new URLs were created.
+- sitemap.xml: lastmod bumped to the build date for the 11 changed URLs only. No URLs added or removed.
+- Files touched: the 11 pages listed above, scripts/prerender.js (2 lines), sitemap.xml (lastmod only). Files added: assets/kp-standings.v4.js, assets/league-table.b5e8a2e2.v4.js, assets/kp-club.v2.css. Nothing else (MLS pages, other league pages, CSS/JS used only by them, API routes) was modified.
