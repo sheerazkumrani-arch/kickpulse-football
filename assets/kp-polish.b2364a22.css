@@ -25,3 +25,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .kp-tz tbody tr:nth-child(even){background:#f8fdfb}
 @media (max-width:520px){.kp-more{padding:16px 14px 10px}.kp-tz th,.kp-tz td{padding:8px 10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.kpnx{border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:14px 16px;margin:14px 0;background:#fff}
+.kpnx h4{margin:0 0 10px;font-size:13px;font-weight:800;color:var(--mut,#64748b);text-transform:uppercase;letter-spacing:.02em}
+.kpnx .r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line,#eef1f4)}
+.kpnx .r:first-child{border-top:none}
+.kpnx .r small{color:var(--faint,#94a3b8);font-size:12px;white-space:nowrap;flex:0 0 auto}
+.kpnx .tm.sm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;min-width:0}
+.kpnx .tm.sm .crest.sm{width:18px;height:18px;flex:0 0 18px;object-fit:contain}
+.kpnx .tm.sm span.crest.sm{display:grid;place-items:center;border-radius:50%;background:var(--soft,#f1f5f9);font-size:7px;font-weight:800;color:var(--mut,#64748b)}
+.kpnx .tm.sm .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.kpnx .tm.sm .vs{color:var(--faint,#94a3b8);font-size:11px;font-weight:700;text-transform:uppercase}
+@media (max-width:520px){.kpnx .tm.sm .nm{max-width:90px}}
