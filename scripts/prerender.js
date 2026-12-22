@@ -49,7 +49,7 @@ const stat = (e, n) => { const s = (e.stats || []).find((x) => x.name === n); re
 function tableHtml(data) {
   const g = (data && data.children) || [];
   return g.map((c) => {
-    const rows = ((c.standings && c.standings.entries) || []).map((e, i) => "<tr><td class=\"c\">" + esc(stat(e, "rank") || i + 1) + "</td><td class=\"tn\">" + esc(e.team && (e.team.displayName || e.team.name)) + "</td><td>" + esc(stat(e, "gamesPlayed")) + "</td><td>" + esc(stat(e, "wins")) + "</td><td>" + esc(stat(e, "ties")) + "</td><td>" + esc(stat(e, "losses")) + "</td><td class=\"gf\">" + esc(stat(e, "pointDifferential")) + "</td><td class=\"pts\">" + esc(stat(e, "points")) + "</td></tr>").join("");
+    const rows = ((c.standings && c.standings.entries) || []).slice().sort((a, b) => (Number(stat(a, "rank")) || 999) - (Number(stat(b, "rank")) || 999)).map((e, i) => "<tr><td class=\"c\">" + esc(stat(e, "rank") || i + 1) + "</td><td class=\"tn\">" + esc(e.team && (e.team.displayName || e.team.name)) + "</td><td>" + esc(stat(e, "gamesPlayed")) + "</td><td>" + esc(stat(e, "wins")) + "</td><td>" + esc(stat(e, "ties")) + "</td><td>" + esc(stat(e, "losses")) + "</td><td class=\"gf\">" + esc(stat(e, "pointDifferential")) + "</td><td class=\"pts\">" + esc(stat(e, "points")) + "</td></tr>").join("");
     return rows ? (g.length > 1 ? "<div class=\"lt-g\">" + esc(c.name) + "</div>" : "") + "<div class=\"lt-wrap\"><table class=\"lt-t\"><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th class=\"gf\">GD</th><th>Pts</th></tr></thead><tbody>" + rows + "</tbody></table></div>" : "";
   }).join("");
 }
