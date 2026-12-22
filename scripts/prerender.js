@@ -12,6 +12,7 @@ const newest = (base, min) => { try { const v = fs.readdirSync(path.join(__dirna
 const VFX = newest("kp-fixtures", 3), VMLS = newest("kp-mls", 1), VSTD = newest("kp-standings", 2);
 const safe = (...ps) => { for (const p of ps) { try { return require(p); } catch (e) { if (e && e.code !== "MODULE_NOT_FOUND") console.log("helper file has an error, skipped:", p, e.message); } } MISSING.push(ps[0]); console.log("helper file missing, skipped:", ps[0]); return null; };
 const ESPN = safe("../api/_espn") || { getJson: () => Promise.resolve({ status: 0, data: null }) };
+const CENTRE = safe("./kp-centre") || { centre: () => "" };
 const FX = safe("../assets/kp-fixtures.v" + VFX + ".js", "../assets/kp-fixtures.v3.js", "../kp-fixtures.v3.js") || { collect: () => Promise.resolve(null), norm: () => null, list: () => "", fmtUtc: () => "" };
 if (typeof FX.norm !== "function") FX.norm = () => null; // an older kp-fixtures.v3.js without norm must not break the fallback
 const MLS = safe("../assets/kp-mls.v" + VMLS + ".js", "../assets/kp-mls.v1.js", "../kp-mls.v1.js") || { today: () => ({}), ans: () => "", tbl: () => "", resAns: () => "", resHtml: () => "" };
@@ -79,10 +80,10 @@ const watchdog = setTimeout(() => { done("time budget reached, finished with wha
   for (const f of walk(OUT)) { const h = fs.readFileSync(f, "utf8"); let n = h; if (top) n = n.replace(/app\.e2b39741\.v[0-9]+\.min\.js/g, "app.e2b39741.v" + top + ".min.js"); if (ltop) n = n.replace(/league-table\.b5e8a2e2\.v[0-9]+\.js/g, "league-table.b5e8a2e2.v" + ltop + ".js"); if (ptop) n = n.replace(/assets\/pn\.v[0-9]+\.js/g, "assets/pn.v" + ptop + ".js"); n = n.replace(/assets\/kp-fixtures\.v[0-9]+\.js/g, "assets/kp-fixtures.v" + VFX + ".js").replace(/assets\/kp-mls\.v[0-9]+\.js/g, "assets/kp-mls.v" + VMLS + ".js").replace(/assets\/kp-standings\.v[0-9]+\.js/g, "assets/kp-standings.v" + VSTD + ".js"); n = oneFont(noLoading(n)); if (Date.now() > Date.parse("2027-02-20T06:00:00Z")) n = n.replace(/<!--KP-OFFSEASON-START-->[\s\S]*?<!--KP-OFFSEASON-END-->/g, ""); if (SITE !== OLD_SITE) n = n.split(OLD_SITE).join(SITE); if (n !== h) fs.writeFileSync(f, n); }
   if (SITE !== OLD_SITE) for (const t of ["sitemap.xml", "sitemap-images.xml", "robots.txt", "llms.txt", "llms-full.txt"]) { try { const p = path.join(OUT, t), s = fs.readFileSync(p, "utf8"); fs.writeFileSync(p, s.split(OLD_SITE).join(SITE)); } catch (e) {} }
   const pages = [path.join(OUT, "index.html")].concat(fs.readdirSync(OUT).map((d) => path.join(OUT, d, "index.html")));
-  let blogHtml = "";
+  let blogHtml = "", blogArr = [];
   try { // latest Pitchside Notes articles, written into the HTML so Google sees them
     const bl = await getJson("https://kickpulse-final.vercel.app/articles.json", 6000), arr = (bl.data && bl.data.articles) || [];
-    blogHtml = arr.slice(0, 3).map((x) => "<li><a href=\"" + esc(x.url) + "\">" + esc(x.title) + "</a><span>" + esc(x.description) + "</span><small>" + esc(String(x.date).slice(5)) + "</small></li>").join("");
+    blogArr = arr; blogHtml = arr.slice(0, 3).map((x) => "<li><a href=\"" + esc(x.url) + "\">" + esc(x.title) + "</a><span>" + esc(x.description) + "</span><small>" + esc(String(x.date).slice(5)) + "</small></li>").join("");
   } catch (e) { blogHtml = ""; }
   await Promise.all(pages.filter((f) => fs.existsSync(f)).map(async (f) => {
     try {
@@ -108,6 +109,7 @@ const watchdog = setTimeout(() => { done("time budget reached, finished with wha
       const lite = (team) => { const t = (team || "").toLowerCase(), A = L.filter((x) => !t || (x.h.n + " " + x.a.n).toLowerCase().indexOf(t) > -1); return { res: A.filter((x) => x.state === "post").sort((x, y) => y.ms - x.ms), up: A.filter((x) => x.state === "pre").sort((x, y) => x.ms - y.ms), live: A.filter((x) => x.state === "in"), all: A.slice().sort((x, y) => x.ms - y.ms) }; };
       const fx = (await fxP) || (fxm ? lite(fxm[3]) : null);
       if (fx && fxm) n = swap(swap(n, "FXRES", fx.res.length ? FX.list(fx.res, "res", fxm[2], FX.fmtUtc) : ""), "FXUP", fx.up.length ? FX.list(fx.up, "up", fxm[2], FX.fmtUtc) : "");
+      if (fx && fxm && fxm[3]) { try { const cb = CENTRE.centre(fxm[2], fxm[3], fx, Date.now(), blogArr); if (cb) n = n.replace('<section class="kpfx" id="kpfx"', () => cb + '<section class="kpfx" id="kpfx"'); } catch (e) { /* page stays as it is */ } }
       const td = (await tdP) || (tdm ? lite("") : null), rs = (await rsP) || (rsm ? lite("") : null);
       if (td && tdm && td.all.length) { const v = MLS.today(td, Date.now()); n = swap(swap(n, "TDANS", esc(MLS.ans(v))), "TDTBL", MLS.tbl(v, "")); n = n.replace('id="kptdAns" data-ph="1"', 'id="kptdAns"'); }
       if (rs && rsm && rs.res.length) { n = swap(swap(n, "RESANS", esc(MLS.resAns(rs))), "RESLIST", MLS.resHtml(rs)); n = n.replace('id="kpresAns" data-ph="1"', 'id="kpresAns"'); }
