@@ -3,11 +3,11 @@
 const fs = require("fs"), path = require("path");
 const OUT = path.join(__dirname, "..", "dist"), BLOG = "https://kickpulse-final.vercel.app";
 const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const HEAD = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Source+Sans+3:wght@400;600;700&display=swap"><link rel="stylesheet" href="/assets/kp-editorial.v3.css">';
+const HEAD = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Source+Sans+3:wght@400;600;700&display=swap"><link rel="stylesheet" href="/assets/kp-editorial.v4.css">';
 const item = (a) => `<a class="kpn-item" href="${esc(a.url)}">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : ""}<span><b>${esc(a.title)}</b><small>${esc(String(a.date).slice(0, 10))}</small></span></a>`;
 const box = (title, body, cls) => body ? `<section class="kpn-box ${cls || ""}"><h2>${title}</h2>${body}</section>` : "";
 // Home page: drop the blog promo box, add a club and competition finder, fold the long text (it stays in the page for Google).
-function tidyHome(h) {
+function tidyHome(h, blogLinks) {
   const cut = (re) => { h = h.replace(re, ""); };
   cut(/<section class="wrap pnbox"[\s\S]*?<\/section>/); cut(/<div class="pnbar">[\s\S]*?<\/a><\/div>\s*<\/div>/);
   const has = (d) => fs.existsSync(path.join(OUT, d, "index.html"));
@@ -18,7 +18,7 @@ function tidyHome(h) {
     const k = d.replace("-live-scores", ""), more = ["schedule", "standings", "results", "matches-today", "on-tv", "playoffs"].filter((x) => has(k + "-" + x)).map((x) => `<a href="/${k}-${x}/">${x.replace(/-/g, " ")}</a>`).join("");
     return `<li><a href="/${d}/">${nice(k)}</a><br><small>${more}</small></li>`;
   }).join("");
-  const find = `<section class="wrap kpn-box kpn-find"><h2>Find a club or competition</h2><input type="search" placeholder="Type a club or league" aria-label="Find a club or competition" oninput="var q=this.value.toLowerCase();this.parentNode.querySelectorAll('li').forEach(function(l){l.style.display=l.textContent.toLowerCase().indexOf(q)<0?'none':''})"><h3>Clubs</h3><ul>${clubs}</ul><h3>Competitions</h3><ul>${comps}</ul></section>`;
+  const find = `<section class="wrap kpn-box kpn-find"><h2>Find a club or competition</h2><input type="search" placeholder="Type a club or league" aria-label="Find a club or competition" oninput="var q=this.value.toLowerCase().trim(),s=this.parentNode,n=0;s.querySelectorAll('li').forEach(function(l){l.hidden=l.textContent.toLowerCase().indexOf(q)<0;if(!l.hidden)n++});s.querySelectorAll('ul').forEach(function(u){u.hidden=u.previousElementSibling.hidden=!u.querySelector('li:not([hidden])')});s.querySelector('p').hidden=n>0"><p hidden>No page or article found for this search.</p><h3>Clubs</h3><ul>${clubs}</ul><h3>Competitions</h3><ul>${comps}</ul>${blogLinks ? `<h3>Articles and cup coverage</h3><ul>${blogLinks}</ul>` : ""}</section>`;
   cut(/<section class="wrap seo kpmore"[\s\S]*?<\/section>/);
   const i = h.indexOf('<section class="wrap seo" aria-label="About KickPulse">'), j = i < 0 ? -1 : h.indexOf("</section>", i) + 10;
   if (i < 0 || j < 10) return h;
@@ -50,6 +50,15 @@ function tidyHome(h) {
     if (found.length) S.weekly = found;
   } catch (e) { console.log("kp-editorial: weekly list not read:", e.message); }
   const pick = (key, re) => (S[key] || all.filter((a) => re.test(a.category + " " + a.url))).slice(0, 3).map(item).join("");
+  for (const w of (S.weekly || []).slice(0, 3)) if (!w.image) try {
+    w.image = ((await get(w.url.replace(BLOG, ""))).match(/og:image" content="([^"]+)"/) || [])[1] || "";
+  } catch (e) { console.log("kp-editorial: weekly picture not read:", e.message); }
+  let blogLinks = "";
+  try {
+    const cups = [...(await get("/sitemap.xml")).matchAll(/<loc>([^<]*\/competition\/([a-z0-9-]+)\/)<\/loc>/g)].map((m) => ({ url: m[1], title: m[2].split("-").map((x) => x[0].toUpperCase() + x.slice(1)).join(" ") + " articles" }));
+    const posts = (await get("/rss.xml")).split("<item>").slice(1).map((c) => ({ url: (c.match(/<link>([^<]*)/) || [])[1], title: plain((c.match(/<title>([^<]*)/) || [])[1] || "") }));
+    blogLinks = cups.concat(posts).filter((x) => x.url && x.title).map((x) => `<li><a href="${esc(x.url)}">${esc(x.title)}</a></li>`).join("");
+  } catch (e) { console.log("kp-editorial: blog links not read:", e.message); }
   const cols = box("Weekly roundup", pick("weekly", /weekly/i)) + box("Managers", pick("managers", /manager/i)) + box("Players", pick("players", /player/i));
   const shorts = (d.shorts || []).slice(0, 6).map((s) => `<a class="kpn-short" href="https://www.youtube.com/shorts/${esc(s.id)}"><img src="https://i.ytimg.com/vi/${esc(s.id)}/hqdefault.jpg" alt="" loading="lazy"><b>${esc(s.title)}</b></a>`).join("");
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith(".html") ? [path.join(dir, e.name)] : []);
@@ -65,7 +74,7 @@ function tidyHome(h) {
         h = h.replace(/<body([^>]*)>/, (m, x) => /class="/.test(x) ? "<body" + x.replace('class="', 'class="kpn-home ') + ">" : "<body" + x + ' class="kpn-home">');
       }
     }
-    if (f === path.join(OUT, "index.html")) h = tidyHome(h);
+    if (f === path.join(OUT, "index.html")) h = tidyHome(h, blogLinks);
     fs.writeFileSync(f, h);
   }
   console.log("kp-editorial done, articles:", all.length, "weekly/managers/players:", ["weekly", "managers", "players"].map((k) => (S[k] || []).slice(0, 3).length).join("/"), "shorts:", (d.shorts || []).length);
