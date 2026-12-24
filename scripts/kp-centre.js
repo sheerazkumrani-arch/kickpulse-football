@@ -29,4 +29,11 @@ function centre(name, team, fx, now, articles) {
   if (mine.length) h += "<h3>Latest " + esc(name) + " articles</h3><ul>" + mine.map((x) => '<li><a href="' + esc(x.url) + '">' + esc(x.title) + "</a></li>").join("") + "</ul>";
   return h + "<p><small>Times are converted automatically and refreshed whenever the site is rebuilt.</small></p></section>\n";
 }
-module.exports = { centre };
+function top(items, now) {
+  const L = (items || []).filter((x) => x && x.m && x.m.ms >= now - 36e5 && x.m.ms <= now + 48 * 36e5);
+  const seen = {}, rows = L.sort((a, b) => a.m.ms - b.m.ms).filter((x) => { const k = x.m.h.n + x.m.a.n + x.m.ms; return seen[k] ? false : (seen[k] = 1); }).slice(0, 14);
+  if (!rows.length) return "";
+  const z = (ms, tz, lb) => esc(at(ms, tz).replace(/^\w+ \d+ \w+ /, "")) + " " + lb;
+  return '<section class="wrap seo kptop" aria-label="Football matches in the next 48 hours"><h2>Football matches in the next 48 hours</h2><ul>' + rows.map((x) => "<li><strong>" + esc(x.l) + ":</strong> " + esc(x.m.h.n + " vs " + x.m.a.n) + " (" + esc(day(x.m.ms)) + "): " + z(x.m.ms, "Europe/London", "UK") + " | " + z(x.m.ms, "America/New_York", "ET") + " | " + z(x.m.ms, "America/Los_Angeles", "PT") + "</li>").join("") + "</ul><p><small>Leagues covered: Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Champions League and MLS. Refreshed whenever the site is rebuilt.</small></p></section>\n";
+}
+module.exports = { centre, top };

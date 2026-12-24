@@ -85,10 +85,18 @@ const watchdog = setTimeout(() => { done("time budget reached, finished with wha
     const bl = await getJson("https://kickpulse-final.vercel.app/articles.json", 6000), arr = (bl.data && bl.data.articles) || [];
     blogArr = arr; blogHtml = arr.slice(0, 3).map((x) => "<li><a href=\"" + esc(x.url) + "\">" + esc(x.title) + "</a><span>" + esc(x.description) + "</span><small>" + esc(String(x.date).slice(5)) + "</small></li>").join("");
   } catch (e) { blogHtml = ""; }
+  let topHtml = "";
+  try { // matches in the next 48 hours across the big leagues, written into the home page
+    const yd = (t) => new Date(t).toISOString().slice(0, 10).replace(/-/g, "");
+    const LG = [["eng.1", "Premier League"], ["esp.1", "La Liga"], ["ita.1", "Serie A"], ["ger.1", "Bundesliga"], ["fra.1", "Ligue 1"], ["uefa.champions", "Champions League"], ["usa.1", "MLS"]];
+    const got = await Promise.all(LG.flatMap((g) => [0, 1, 2].map((d) => getJson("https://site.api.espn.com/apis/site/v2/sports/soccer/" + g[0] + "/scoreboard?dates=" + yd(Date.now() + d * 864e5), 6000).then((x) => ((x.data && x.data.events) || []).map(FX.norm).filter((m) => m && !m.bad && m.state !== "post").map((m) => ({ l: g[1], m }))).catch(() => []))));
+    topHtml = CENTRE.top([].concat.apply([], got), Date.now());
+  } catch (e) { topHtml = ""; }
   await Promise.all(pages.filter((f) => fs.existsSync(f)).map(async (f) => {
     try {
       let html = fs.readFileSync(f, "utf8");
       if (blogHtml && html.includes("<!--KP:BLOG-->")) { html = swap(html, "BLOG", blogHtml); fs.writeFileSync(f, html); ok++; }
+      if (topHtml && f === path.join(OUT, "index.html") && !html.includes("kptop")) { const i = html.indexOf("Football today: how to find the match you want"), j = i > 0 ? html.lastIndexOf("<section", i) : -1; if (j > 0) { html = html.slice(0, j) + topHtml + html.slice(j); fs.writeFileSync(f, html); ok++; } }
       const m = html.match(/<body[^>]*data-league="([a-z0-9._-]+)"/);
       if (!m) return;
       const b = "https://site.api.espn.com/apis/";
