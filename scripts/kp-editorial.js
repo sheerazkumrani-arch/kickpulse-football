@@ -3,7 +3,7 @@
 const fs = require("fs"), path = require("path");
 const OUT = path.join(__dirname, "..", "dist"), BLOG = "https://kickpulse-final.vercel.app";
 const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const HEAD = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Source+Sans+3:wght@400;600;700&display=swap"><link rel="stylesheet" href="/assets/kp-editorial.v4.css">';
+const HEAD = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Source+Sans+3:wght@400;600;700&display=swap"><link rel="stylesheet" href="/assets/kp-editorial.v5.css">';
 const item = (a) => `<a class="kpn-item" href="${esc(a.url)}">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : ""}<span><b>${esc(a.title)}</b><small>${esc(String(a.date).slice(0, 10))}</small></span></a>`;
 const box = (title, body, cls) => body ? `<section class="kpn-box ${cls || ""}"><h2>${title}</h2>${body}</section>` : "";
 // Home page: drop the blog promo box, add a club and competition finder, fold the long text (it stays in the page for Google).
@@ -62,6 +62,15 @@ function tidyHome(h, blogLinks) {
   const cols = box("Weekly roundup", pick("weekly", /weekly/i)) + box("Managers", pick("managers", /manager/i)) + box("Players", pick("players", /player/i));
   const shorts = (d.shorts || []).slice(0, 6).map((s) => `<a class="kpn-short" href="https://www.youtube.com/shorts/${esc(s.id)}"><img src="https://i.ytimg.com/vi/${esc(s.id)}/hqdefault.jpg" alt="" loading="lazy"><b>${esc(s.title)}</b></a>`).join("");
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(dir, e.name)) : e.name.endsWith(".html") ? [path.join(dir, e.name)] : []);
+  // League icons: logo addresses come from the same ESPN feed as the scores. If one is missing, the old badge stays.
+  const LG = { "MLS": "usa.1", "Saudi Pro League": "ksa.1", "Premier League": "eng.1", "La Liga": "esp.1", "Champions League": "uefa.champions", "Serie A": "ita.1", "Bundesliga": "ger.1", "Ligue 1": "fra.1", "Europa League": "uefa.europa", "Conference League": "uefa.europa.conf", "Nations League": "uefa.nations", "FA Cup": "eng.fa", "Copa del Rey": "esp.copa_del_rey", "World Cup": "fifa.world" };
+  const logos = {};
+  await Promise.all(Object.entries(LG).map(async ([name, slug]) => { try {
+    const j = await (await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + slug + "/scoreboard", { signal: AbortSignal.timeout(8000) })).json();
+    const u = j.leagues[0].logos[0].href; if (/^https:\/\/a\.espncdn\.com\//.test(u)) logos[name] = u;
+  } catch (e) {} }));
+  console.log("kp-editorial: league icons:", Object.keys(logos).length);
+  const icons = `<script>(function(L){function run(){document.querySelectorAll(".kps a,#side button,#list .gh").forEach(function(el){if(el.querySelector(".kpn-li"))return;var t=el.textContent.toLowerCase();for(var n in L)if(t.indexOf(n.toLowerCase())>-1){var i=new Image();i.className="kpn-li";i.alt="";i.src=L[n];el.insertBefore(i,el.firstChild);break}})}run();new MutationObserver(run).observe(document.body,{childList:true,subtree:true})})(${JSON.stringify(logos)})</script>`;
   for (const f of walk(OUT)) {
     let h = fs.readFileSync(f, "utf8");
     if (!h.includes("</head>") || h.includes("kp-editorial")) continue;
@@ -75,6 +84,8 @@ function tidyHome(h, blogLinks) {
       }
     }
     if (f === path.join(OUT, "index.html")) h = tidyHome(h, blogLinks);
+    if (!h.includes("kpn-cdr")) h = h.replace(/<a[^>]*href="\/fa-cup-live-scores\/"[^>]*>/, (m) => '<a class="kpn-cdr" href="/copa-del-rey-live-scores/">Copa del Rey</a>' + m);
+    h = h.replace("</body>", () => icons + "</body>");
     fs.writeFileSync(f, h);
   }
   console.log("kp-editorial done, articles:", all.length, "weekly/managers/players:", ["weekly", "managers", "players"].map((k) => (S[k] || []).slice(0, 3).length).join("/"), "shorts:", (d.shorts || []).length);
