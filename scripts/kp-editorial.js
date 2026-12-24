@@ -3,9 +3,27 @@
 const fs = require("fs"), path = require("path");
 const OUT = path.join(__dirname, "..", "dist"), BLOG = "https://kickpulse-final.vercel.app";
 const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const HEAD = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Source+Sans+3:wght@400;600;700&display=swap"><link rel="stylesheet" href="/assets/kp-editorial.v2.css">';
+const HEAD = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Source+Sans+3:wght@400;600;700&display=swap"><link rel="stylesheet" href="/assets/kp-editorial.v3.css">';
 const item = (a) => `<a class="kpn-item" href="${esc(a.url)}">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : ""}<span><b>${esc(a.title)}</b><small>${esc(String(a.date).slice(0, 10))}</small></span></a>`;
 const box = (title, body, cls) => body ? `<section class="kpn-box ${cls || ""}"><h2>${title}</h2>${body}</section>` : "";
+// Home page: drop the blog promo box, add a club and competition finder, fold the long text (it stays in the page for Google).
+function tidyHome(h) {
+  const cut = (re) => { h = h.replace(re, ""); };
+  cut(/<section class="wrap pnbox"[\s\S]*?<\/section>/); cut(/<div class="pnbar">[\s\S]*?<\/a><\/div>\s*<\/div>/);
+  const has = (d) => fs.existsSync(path.join(OUT, d, "index.html"));
+  const nice = (d) => d.split("-").map((w) => ({ fc: "FC", sc: "SC", la: "LA", lafc: "LAFC", psg: "PSG", ac: "AC", mls: "MLS", fa: "FA" }[w] || w[0].toUpperCase() + w.slice(1))).join(" ");
+  const dirs = fs.readdirSync(OUT).filter(has).sort();
+  const clubs = dirs.filter((d) => d.endsWith("-live-score")).map((d) => `<li><a href="/${d}/">${nice(d.replace("-live-score", ""))}</a></li>`).join("");
+  const comps = dirs.filter((d) => d.endsWith("-live-scores") && d !== "soccer-live-scores").map((d) => {
+    const k = d.replace("-live-scores", ""), more = ["schedule", "standings", "results", "matches-today", "on-tv", "playoffs"].filter((x) => has(k + "-" + x)).map((x) => `<a href="/${k}-${x}/">${x.replace(/-/g, " ")}</a>`).join("");
+    return `<li><a href="/${d}/">${nice(k)}</a><br><small>${more}</small></li>`;
+  }).join("");
+  const find = `<section class="wrap kpn-box kpn-find"><h2>Find a club or competition</h2><input type="search" placeholder="Type a club or league" aria-label="Find a club or competition" oninput="var q=this.value.toLowerCase();this.parentNode.querySelectorAll('li').forEach(function(l){l.style.display=l.textContent.toLowerCase().indexOf(q)<0?'none':''})"><h3>Clubs</h3><ul>${clubs}</ul><h3>Competitions</h3><ul>${comps}</ul></section>`;
+  cut(/<section class="wrap seo kpmore"[\s\S]*?<\/section>/);
+  const i = h.indexOf('<section class="wrap seo" aria-label="About KickPulse">'), j = i < 0 ? -1 : h.indexOf("</section>", i) + 10;
+  if (i < 0 || j < 10) return h;
+  return h.slice(0, i) + find + '<details class="wrap kpn-about"><summary>About KickPulse and common questions</summary>' + h.slice(i, j) + "</details>" + h.slice(j);
+}
 (async () => {
   let d = {};
   try { d = process.env.KP_FEED ? JSON.parse(fs.readFileSync(process.env.KP_FEED)) : await (await fetch(BLOG + "/articles.json", { signal: AbortSignal.timeout(8000) })).json(); }
@@ -47,6 +65,7 @@ const box = (title, body, cls) => body ? `<section class="kpn-box ${cls || ""}">
         h = h.replace(/<body([^>]*)>/, (m, x) => /class="/.test(x) ? "<body" + x.replace('class="', 'class="kpn-home ') + ">" : "<body" + x + ' class="kpn-home">');
       }
     }
+    if (f === path.join(OUT, "index.html")) h = tidyHome(h);
     fs.writeFileSync(f, h);
   }
   console.log("kp-editorial done, articles:", all.length, "weekly/managers/players:", ["weekly", "managers", "players"].map((k) => (S[k] || []).slice(0, 3).length).join("/"), "shorts:", (d.shorts || []).length);

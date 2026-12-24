@@ -55,7 +55,8 @@ module.exports = async (req, res) => {
   let transient = 0;
   await Promise.all(
     leagues.map(async (slug) => {
-      const v = await league(slug, dates, limit);
+      // Never let one slow league hold back the whole answer: after 6 seconds the browser asks for it directly.
+      const v = await Promise.race([league(slug, dates, limit), new Promise((r) => setTimeout(r, 6000, null))]);
       out[slug] = v;
       if (!v) transient++;
     })
