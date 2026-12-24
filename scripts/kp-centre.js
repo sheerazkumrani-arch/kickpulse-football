@@ -17,13 +17,15 @@ function centre(name, team, fx, now, articles) {
   else if (next && next.ms - now <= 24 * 36e5) ans = "Yes. " + name + " play in the next 24 hours: " + vs(next) + ", on " + day(next.ms) + ".";
   else ans = "No match in the next 24 hours. The next " + name + " match is " + vs(next) + " on " + day(next.ms) + ".";
   let h = '<section class="wrap seo kpcentre" aria-label="' + esc(name) + ' match centre"><h2>' + esc(name) + " match centre</h2><p><strong>Is " + esc(name) + " playing today?</strong> " + esc(ans) + "</p>";
+  const crest = (x) => "<div>" + (x.l ? '<img src="' + esc(x.l) + '" alt="">' : "") + "<b>" + esc(x.n) + "</b></div>";
+  if (next) h += '<div class="kpn-vs">' + crest(next.h) + "<span>" + esc(at(next.ms, "Asia/Karachi")) + " PKT</span>" + crest(next.a) + "</div>";
   if (next) h += "<h3>Next match: " + esc(vs(next)) + "</h3><p>Kick-off time around the world:</p><ul>" + ZONES.map((z) => "<li><strong>" + esc(z[0]) + ":</strong> " + esc(at(next.ms, z[1])) + "</li>").join("") + "</ul>";
   const done = res.filter((m) => /^\d+$/.test(m.h.s) && /^\d+$/.test(m.a.s));
   if (done.length) {
     let gf = 0, ga = 0;
     const letters = done.slice().reverse().map((m) => { const s = side(m), f = Number(s.me.s), a = Number(s.op.s); gf += f; ga += a; return f > a ? "W" : f < a ? "L" : "D"; });
     const last = done[0];
-    h += "<h3>" + esc(name) + " form</h3><p>Last " + done.length + " results, oldest to latest: <strong>" + letters.join(" ") + "</strong>. " + esc(name) + " scored " + gf + " and conceded " + ga + " in these matches. Latest result: " + esc(last.h.n + " " + last.h.s + " - " + last.a.s + " " + last.a.n) + " (" + esc(day(last.ms)) + ").</p>";
+    h += "<h3>" + esc(name) + " form</h3><p>Last " + done.length + " results, oldest to latest:</p><p class=\"kpn-form\">" + letters.map((l) => '<i class="' + l + '">' + l + "</i>").join("") + "</p><p>" + esc(name) + " scored " + gf + " and conceded " + ga + " in these matches. Latest result: " + esc(last.h.n + " " + last.h.s + " - " + last.a.s + " " + last.a.n) + " (" + esc(day(last.ms)) + ").</p>";
   }
   const mine = (articles || []).filter((x) => (String(x.title) + " " + String(x.description)).toLowerCase().indexOf(t) > -1).slice(0, 3);
   if (mine.length) h += "<h3>Latest " + esc(name) + " articles</h3><ul>" + mine.map((x) => '<li><a href="' + esc(x.url) + '">' + esc(x.title) + "</a></li>").join("") + "</ul>";
