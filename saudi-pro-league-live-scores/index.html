@@ -40,6 +40,7 @@
 <link rel="stylesheet" href="/assets/kp-theme.v1.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Saudi Pro League Live Scores Today | Results & Fixtures", "url": "https://kickpulse-football.vercel.app/saudi-pro-league-live-scores/", "description": "Saudi Pro League live scores, results and fixtures today. Follow every match with goals, cards, stats and lineups on KickPulse.", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "KickPulse", "url": "https://kickpulse-football.vercel.app/"}, "about": {"@type": "SportsOrganization", "name": "Saudi Pro League", "sport": "Soccer"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":<!--KP:SPORTSEVENTS-->[]<!--/KP:SPORTSEVENTS--> }</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Football matches in the next 48 hours","description":"Fixtures across every competition KickPulse covers that kick off in the next 48 hours, including the Saudi Pro League.","itemListElement":<!--KP:NEXT48LD-->[]<!--/KP:NEXT48LD--> }</script>
 </head>
 <body style="--lg:#15803d" data-league="ksa.1">
 
@@ -64,6 +65,7 @@
         <span class="chip"><b id="cMatches">0</b> matches</span>
         <span class="chip"><b id="cLeagues">0</b> leagues</span>
         <span class="chip" id="cUpd">Live scores</span>
+        <a class="chip" href="#kpnext48">Fixtures (48h)</a>
         <a class="chip" href="#league-table">League table</a>
         <a class="chip" href="#kpnews">League news</a>
       </div>
@@ -88,31 +90,43 @@
       <!--KP:MATCHES--><div class="sk"></div><div class="sk"></div><noscript><p class="notice">Please turn on JavaScript to see live scores.</p></noscript><!--/KP:MATCHES-->
     </section>
   </div>
-<section class="kpfx" id="kpfx" data-slug="ksa.1" data-name="Saudi Pro League" data-team="" aria-label="Saudi Pro League results and upcoming matches"><h2>Saudi Pro League results and upcoming matches</h2><div class="kpfx-g"><div class="kpfx-c"><h3>Recent Saudi Pro League results</h3><div id="kpfxRes"><!--KP:FXRES--><p class="kpfx-empty">Loading recent Saudi Pro League results...</p><!--/KP:FXRES--></div></div><div class="kpfx-c"><h3>Upcoming Saudi Pro League matches</h3><div id="kpfxUp"><!--KP:FXUP--><p class="kpfx-empty">Loading upcoming Saudi Pro League matches...</p><!--/KP:FXUP--></div></div></div></section>
-<section class="lt" id="league-table" aria-label="Saudi Pro League overview and table"><h2 id="ltTitle">Saudi Pro League overview and live table</h2>
-<img src="/assets/img/saudi-pro-league-table-fixtures.jpg" alt="Saudi Pro League table and fixtures" width="1200" height="630" loading="lazy" style="max-width:100%;height:auto;border-radius:12px;margin:12px 0"><div id="ltIntro"><p>The Saudi Pro League has become one of the most talked-about competitions in Asia, with famous players and clubs such as Al Hilal, Al Nassr and Al Ittihad. This page shows Saudi Pro League live scores and results in your own time zone, which is handy for readers in Pakistan and the Gulf.</p><p>The league table below the matches updates on its own, so you can check the live football score and the standings in the same place. It is a quick page to keep open when you want today&#x27;s match score from an Asian league.</p></div><div class="lt-head" id="ltHead"><h3>Saudi Pro League table</h3><small id="ltUpd">Updated automatically</small></div><div id="ltTable"><!--KP:TABLE--><div class="sk"></div><!--/KP:TABLE--></div></section>
-<section class="kpcn" aria-label="Saudi Pro League club pages on KickPulse"><h2>Saudi Pro League Clubs on KickPulse</h2><p>Follow these Saudi Pro League clubs with their own dedicated live score, fixtures and table-position pages:</p><div class="kpcn-g"><a class="kpcn-c" href="/al-nassr-live-score/"><b>Al Nassr</b><span>Live score, fixtures, results &amp; table position</span></a><a class="kpcn-c" href="/al-hilal-live-score/"><b>Al Hilal</b><span>Live score, fixtures, results &amp; table position</span></a></div></section>
-<section class="kpnews kpnews-scorers-sec" id="kpscorers" aria-label="Saudi Pro League top scorers">
-<h2 class="kpnews-h2">Saudi Pro League top scorers</h2>
-<div id="kpnewsScorers"><!--KP:SCORERS-->Loading Saudi Pro League top scorers...<!--/KP:SCORERS--></div>
-</section>
-<section class="kpnews" id="kpnews" aria-label="Saudi Pro League news">
-<h2 class="kpnews-h2">Saudi Pro League News</h2>
-<div class="kpnews-grid">
-  <div class="kpnews-col">
-    <h3 class="kpnews-h3">Pitchside Notes articles</h3>
-    <div id="kpnewsArticles"><!--KP:NEWSARTICLES-->Loading Saudi Pro League articles...<!--/KP:NEWSARTICLES--></div>
+
+  <section class="kpfx" id="kpfx" data-slug="ksa.1" data-name="Saudi Pro League" data-team="" aria-label="Saudi Pro League results and upcoming matches"><h2>Saudi Pro League results and upcoming matches</h2><div class="kpfx-g"><div class="kpfx-c"><h3>Recent Saudi Pro League results</h3><div id="kpfxRes"><!--KP:FXRES--><p class="kpfx-empty">Loading recent Saudi Pro League results...</p><!--/KP:FXRES--></div></div><div class="kpfx-c"><h3>Upcoming Saudi Pro League matches</h3><div id="kpfxUp"><!--KP:FXUP--><p class="kpfx-empty">Loading upcoming Saudi Pro League matches...</p><!--/KP:FXUP--></div></div></div></section>
+
+  <section class="kpnext48" id="kpnext48" aria-label="Football fixtures in the next 48 hours">
+  <h2 class="kpnews-h2">Football matches in the next 48 hours</h2>
+  <p class="kpn48-sub">Every competition KickPulse covers that has a fixture in the next two days, including the Saudi Pro League &mdash; grouped by league, times shown UK | ET | PT. A league with nothing in this window right now is simply left out below.</p>
+  <div id="kpnewsNext48"><!--KP:NEXT48-->Fixtures for the next 48 hours across these competitions will appear here soon.<!--/KP:NEXT48--></div>
+  </section>
+
+  <section class="kpnews" id="kpnews" aria-label="Saudi Pro League news">
+  <h2 class="kpnews-h2">Saudi Pro League news</h2>
+  <div class="kpnews-grid">
+    <div class="kpnews-col">
+      <h3 class="kpnews-h3">Saudi Pro League form and table insights</h3>
+      <div id="kpnewsInsights"><!--KP:NEWSINSIGHTS-->Loading Saudi Pro League insights...<!--/KP:NEWSINSIGHTS--></div>
+    </div>
+    <div class="kpnews-col">
+      <h3 class="kpnews-h3">Headlines from BBC Sport</h3>
+      <div id="kpnewsHeadlines"><!--KP:NEWSHEADLINES-->Loading Saudi Pro League headlines...<!--/KP:NEWSHEADLINES--></div>
+    </div>
+    <div class="kpnews-col" id="kpscorers">
+      <h3 class="kpnews-h3">Saudi Pro League top scorers</h3>
+      <div id="kpnewsScorers"><!--KP:SCORERS-->Loading Saudi Pro League top scorers...<!--/KP:SCORERS--></div>
+    </div>
   </div>
-  <div class="kpnews-col">
-    <h3 class="kpnews-h3">Data insights</h3>
-    <div id="kpnewsInsights"><!--KP:NEWSINSIGHTS-->Loading Saudi Pro League insights...<!--/KP:NEWSINSIGHTS--></div>
-  </div>
-  <div class="kpnews-col">
-    <h3 class="kpnews-h3">Headlines from BBC Sport</h3>
-    <div id="kpnewsHeadlines"><!--KP:NEWSHEADLINES-->Loading Saudi Pro League headlines...<!--/KP:NEWSHEADLINES--></div>
-  </div>
-</div>
-</section>
+  <p class="kpnews-related">More: <a href="/al-nassr-live-score/">Al Nassr</a> &middot; <a href="/al-hilal-live-score/">Al Hilal</a> &middot; <a href="/saudi-pro-league-standings/">Saudi Pro League standings</a> &middot; <a href="/premier-league-live-scores/">Premier League</a></p>
+  </section>
+
+  <section class="kpnews kpnews-articles-sec" id="kpnewsarticles" aria-label="Latest Saudi Pro League articles">
+  <h2 class="kpnews-h2">Latest Saudi Pro League articles</h2>
+  <div id="kpnewsArticles"><!--KP:NEWSARTICLES-->Loading Saudi Pro League articles...<!--/KP:NEWSARTICLES--></div>
+  </section>
+
+  <section class="lt" id="league-table" aria-label="Saudi Pro League overview and table"><h2 id="ltTitle">Saudi Pro League overview and live table</h2>
+  <img src="/assets/img/saudi-pro-league-table-fixtures.jpg" alt="Saudi Pro League table and fixtures" width="1200" height="630" loading="lazy" style="max-width:100%;height:auto;border-radius:12px;margin:12px 0"><div id="ltIntro"><p>The Saudi Pro League has become one of the most talked-about competitions in Asia, with famous players and clubs such as Al Hilal, Al Nassr and Al Ittihad. This page shows Saudi Pro League live scores and results in your own time zone, which is handy for readers in Pakistan and the Gulf.</p><p>The league table below the matches updates on its own, so you can check the live football score and the standings in the same place. It is a quick page to keep open when you want today&#x27;s match score from an Asian league.</p></div><div class="lt-head" id="ltHead"><h3>Saudi Pro League table</h3><small id="ltUpd">Updated automatically</small></div><div id="ltTable"><!--KP:TABLE--><div class="sk"></div><!--/KP:TABLE--></div></section>
+
+  <section class="kpcn" aria-label="Saudi Pro League club pages on KickPulse"><h2>Saudi Pro League Clubs on KickPulse</h2><p>Follow these Saudi Pro League clubs with their own dedicated live score, fixtures and table-position pages:</p><div class="kpcn-g"><a class="kpcn-c" href="/al-nassr-live-score/"><b>Al Nassr</b><span>Live score, fixtures, results &amp; table position</span></a><a class="kpcn-c" href="/al-hilal-live-score/"><b>Al Hilal</b><span>Live score, fixtures, results &amp; table position</span></a></div></section>
 </main>
 
 <section class="wrap seo" aria-label="About Saudi Pro League">

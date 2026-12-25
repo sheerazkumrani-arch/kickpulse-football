@@ -1,7 +1,21 @@
-/* KickPulse: new, additive styles for the Saudi Pro League page's compact header, ad placeholder and news
-   sections. All class names below are prefixed kp-head / kp-adslot / kpnews so they cannot collide with any
-   class already used in kickpulse.846a68f1.min.css, kp-leagues.v4.css, kp-theme.v1.css, kp-fx.v1.css or
-   kp-side.v2.css (checked by grepping those files for every name used here -- zero matches). */
+/* KickPulse: additive styles for the Saudi Pro League page's compact header, ad placeholder, next-48-hours
+   block, league news (insights/headlines/scorers) and the compact Pitchside Notes articles section.
+
+   v2 (polish pass): added kpnews-item/kpnews-compact/kpnews-viewall/kpnews-related (compact article rows
+   with a thumbnail, reusing the same look as the home page's existing kpn-item cards from
+   assets/kp-editorial.v5.css -- same 84x54 lazy thumbnail, bold headline, small meta line, no underline
+   until hover) and kpn48-* (the new Saudi-page-only "next 48 hours" block). All class names are still
+   prefixed kp-head / kp-adslot / kpnews / kpn48 so they cannot collide with any class already used in
+   kickpulse.846a68f1.min.css, kp-leagues.v4.css, kp-theme.v1.css, kp-fx.v1.css, kp-side.v2.css,
+   kp-cn.v1.css, kp-polish.b2364a22.css, league-table.dc4fb3ad.css or kp-editorial.v5.css (checked by
+   grepping every one of those files for every class name used here -- zero matches).
+
+   The two rules at the bottom that target .kpfx-g/.kpfx-box/.kpfx-r are a deliberate, narrowly scoped
+   exception to that "new class, zero collision" rule: they do not introduce any new class name, they just
+   restyle the SITE'S OWN EXISTING kpfx classes to be more compact, and only on this page
+   (body[data-league="ksa.1"]). No other league or club page uses that attribute value, so no other page's
+   results/upcoming-matches box is affected. See VERIFICATION-REPORT-V3.md for why this page, and not
+   scripts/kp-centre.js, is where the "more compact results" part of this pass was implemented. */
 
 .kp-head { padding: 14px 0 10px; }
 .kp-head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
@@ -25,6 +39,7 @@
 }
 .kp-adslot span { pointer-events: none; }
 
+/* ---- League news: insights / headlines / top scorers ---- */
 .kpnews { padding: 28px 16px; max-width: 1100px; margin: 0 auto; }
 .kpnews-h2 { font-size: 20px; margin: 0 0 12px; }
 .kpnews-h3 { font-size: 15px; margin: 0 0 8px; }
@@ -33,6 +48,7 @@
 .kpnews-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .kpnews-list li { border-bottom: 1px solid rgba(0,0,0,.08); padding-bottom: 8px; }
 .kpnews-list a { font-weight: 700; text-decoration: none; }
+.kpnews-list a:hover { text-decoration: underline; }
 .kpnews-list span { display: block; font-size: 13px; opacity: .75; margin-top: 2px; }
 .kpnews-list small { display: block; font-size: 11px; opacity: .55; margin-top: 2px; text-transform: uppercase; letter-spacing: .04em; }
 .kpnews-bbc small { color: #bb1919; }
@@ -41,7 +57,45 @@
 .kpnews-scorers-t th, .kpnews-scorers-t td { padding: 6px 8px; text-align: left; border-bottom: 1px solid rgba(0,0,0,.08); }
 .kpnews-scorers-t td.c { width: 28px; opacity: .6; }
 .kpnews-scorers-t td.pts { font-weight: 700; text-align: right; }
+.kpnews-related { margin: 14px 0 0; font-size: 13px; opacity: .85; }
+.kpnews-related a { font-weight: 600; text-decoration: none; }
+.kpnews-related a:hover { text-decoration: underline; }
+
+/* ---- Compact Pitchside Notes articles (kpnews-item/kpnews-compact) ---- */
+.kpnews-list.kpnews-compact { gap: 0; }
+.kpnews-item { border-top: 1px solid rgba(0,0,0,.08); border-bottom: 0; padding: 10px 0; }
+.kpnews-item:first-child { border-top: 0; }
+.kpnews-item a { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; text-decoration: none; color: inherit; }
+.kpnews-item img { width: 84px; height: 54px; object-fit: cover; border-radius: 4px; flex: none; background: rgba(0,0,0,.06); }
+.kpnews-item b { display: block; font-weight: 700; font-size: 14px; line-height: 1.3; }
+.kpnews-item small { display: block; font-size: 12px; opacity: .7; margin-top: 2px; text-transform: none; letter-spacing: normal; }
+.kpnews-item a:hover b { text-decoration: underline; }
+.kpnews-viewall { display: inline-block; margin-top: 10px; font-weight: 700; font-size: 13px; text-decoration: none; }
+.kpnews-viewall:hover { text-decoration: underline; }
+
+/* ---- Next 48 hours (kpnext48 / kpn48-*) ---- */
+.kpnext48 { padding: 20px 16px; max-width: 1100px; margin: 0 auto; }
+.kpn48-sub { margin: 0 0 12px; font-size: 13px; opacity: .72; }
+.kpn48-groups { display: flex; flex-direction: column; gap: 8px; }
+.kpn48-lg { border: 1px solid rgba(0,0,0,.12); border-radius: 8px; padding: 0 12px; background: rgba(0,0,0,.015); }
+.kpn48-lg summary { cursor: pointer; font-weight: 700; padding: 10px 0; list-style: none; }
+.kpn48-lg summary::-webkit-details-marker { display: none; }
+.kpn48-lg summary i { font-style: normal; font-weight: 500; opacity: .6; }
+.kpn48-list { list-style: none; margin: 0; padding: 0 0 10px; }
+.kpn48-r { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 6px 0; border-top: 1px solid rgba(0,0,0,.06); font-size: 13px; }
+.kpn48-r:first-child { border-top: 0; }
+.kpn48-t { font-weight: 700; min-width: 190px; }
+.kpn48-d { opacity: .6; }
+.kpn48-m { font-weight: 600; }
+.kpn48-note { margin: 10px 0 0; font-size: 11px; opacity: .6; }
 
 @media (max-width: 640px) {
   .kp-head-row { flex-direction: column; align-items: flex-start; }
+  .kpn48-t { min-width: 0; width: 100%; }
 }
+
+/* ---- Saudi page only: compact the existing results/upcoming boxes into a single-line strip.
+   No new class names -- see the note at the top of this file. ---- */
+body[data-league="ksa.1"] .kpfx-g { grid-template-columns: 1fr; gap: 10px; }
+body[data-league="ksa.1"] .kpfx-box { box-shadow: none; border-radius: 8px; }
+body[data-league="ksa.1"] .kpfx-r { grid-template-columns: 64px 1fr auto; padding: 7px 12px; font-size: 13px; }

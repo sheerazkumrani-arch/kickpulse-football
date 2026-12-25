@@ -2,6 +2,11 @@
 // into each league page's HTML (so Google sees real content). If ESPN fails, pages stay as they are.
 // Update 20: this script can never fail the deploy because of data: global ESPN time budget, one request per
 // identical URL (memo), helper files loaded safely, always exits with code 0, one summary line at the end.
+// Update 21 (Saudi page polish pass): adds a Saudi-page-only "next 48 hours across every covered competition"
+// block (KP:NEXT48 / KP:NEXT48LD, built by the new assets/kp-next48.v1.js -- the home page's existing 7-league
+// topHtml/CENTRE.top block below is completely untouched), cleanly removes the top-scorers section instead of
+// leaving a placeholder sentence when ESPN has no usable leaders data, and gives the Pitchside Notes articles
+// block thumbnails + a "view all" link. See assets/CHANGES-KICKPULSE.txt and VERIFICATION-REPORT-V3.md for detail.
 const fs = require("fs"), path = require("path");
 const T0 = Date.now(), BUDGET = Number(process.env.KP_BUDGET_MS) || 180000; // about 3 minutes for all ESPN calls together
 // Helper files are loaded safely: if one is missing from the repo the build still finishes (that part of the HTML is just not pre-filled).
@@ -12,9 +17,10 @@ const newest = (base, min) => { try { const v = fs.readdirSync(path.join(__dirna
 const VFX = newest("kp-fixtures", 3), VMLS = newest("kp-mls", 1), VSTD = newest("kp-standings", 2);
 const safe = (...ps) => { for (const p of ps) { try { return require(p); } catch (e) { if (e && e.code !== "MODULE_NOT_FOUND") console.log("helper file has an error, skipped:", p, e.message); } } MISSING.push(ps[0]); console.log("helper file missing, skipped:", ps[0]); return null; };
 const ESPN = safe("../api/_espn") || { getJson: () => Promise.resolve({ status: 0, data: null }) };
-const CENTRE = safe("./kp-centre") || { centre: () => "" };
+const CENTRE = safe("./kp-centre") || { centre: () => "", top: () => "" };
 const INSIGHTS = safe("../assets/kp-insights.v1.js", "../kp-insights.v1.js") || { insightsHtml: () => "" };
 const RSS = safe("../assets/kp-rss.v1.js", "../kp-rss.v1.js") || { headlines: () => Promise.resolve([]) };
+const NEXT48 = safe("../assets/kp-next48.v1.js", "../kp-next48.v1.js") || { html: () => "", ld: () => [] };
 const FX = safe("../assets/kp-fixtures.v" + VFX + ".js", "../assets/kp-fixtures.v3.js", "../kp-fixtures.v3.js") || { collect: () => Promise.resolve(null), norm: () => null, list: () => "", fmtUtc: () => "" };
 if (typeof FX.norm !== "function") FX.norm = () => null; // an older kp-fixtures.v3.js without norm must not break the fallback
 const MLS = safe("../assets/kp-mls.v" + VMLS + ".js", "../assets/kp-mls.v1.js", "../kp-mls.v1.js") || { today: () => ({}), ans: () => "", tbl: () => "", resAns: () => "", resHtml: () => "" };
@@ -39,8 +45,8 @@ const R = path.join(__dirname, ".."), OUT = path.join(R, "dist");
 const OLD_SITE = "https://kickpulse-football.vercel.app", SITE = String(process.env.KP_SITE_URL || OLD_SITE).replace(/\/+$/, "");
 const BUILD_ISO = new Date().toISOString();
 // Text shown in the built HTML instead of "Loading..." when ESPN gave nothing at build time (never claims "no matches").
-const PH = { FXRES: "Recent results are shown when this page opens in your browser.", FXUP: "Upcoming matches are shown when this page opens in your browser.", CLANS: "The current table position is shown when this page opens in your browser.", TDANS: "Today's MLS matches are shown when this page opens in your browser.", STANS: "The current MLS standings are shown when this page opens in your browser.", RESANS: "The latest MLS results are shown when this page opens in your browser.", NEWSARTICLES: "Pitchside Notes articles for this league will appear here soon.", NEWSINSIGHTS: "Data insights for this league will appear here soon.", NEWSHEADLINES: "Saudi Pro League headlines will appear here soon.", SCORERS: "Top scorer data will appear here soon." };
-const noLoading = (h) => h.replace(/<!--KP:([A-Z]+)-->([\s\S]*?)<!--\/KP:\1-->/g, (all, tag, body) => (PH[tag] && /Loading/i.test(body) ? "<!--KP:" + tag + "-->" + body.replace(/Loading[^<]*/, PH[tag]) + "<!--/KP:" + tag + "-->" : all));
+const PH = { FXRES: "Recent results are shown when this page opens in your browser.", FXUP: "Upcoming matches are shown when this page opens in your browser.", CLANS: "The current table position is shown when this page opens in your browser.", TDANS: "Today's MLS matches are shown when this page opens in your browser.", STANS: "The current MLS standings are shown when this page opens in your browser.", RESANS: "The latest MLS results are shown when this page opens in your browser.", NEWSARTICLES: "Pitchside Notes articles for this league will appear here soon.", NEWSINSIGHTS: "Data insights for this league will appear here soon.", NEWSHEADLINES: "Saudi Pro League headlines will appear here soon.", SCORERS: "Top scorer data will appear here soon.", NEXT48: "Fixtures for the next 48 hours across these competitions will appear here soon." };
+const noLoading = (h) => h.replace(/<!--KP:([A-Z0-9]+)-->([\s\S]*?)<!--\/KP:\1-->/g, (all, tag, body) => (PH[tag] && /Loading/i.test(body) ? "<!--KP:" + tag + "-->" + body.replace(/Loading[^<]*/, PH[tag]) + "<!--/KP:" + tag + "-->" : all));
 // Google Fonts was linked twice (async + blocking); keep only the async one plus a noscript copy.
 const oneFont = (h) => { const re = /\n?\s*<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)">/; return /fonts\.googleapis\.com\/css2[^"]*" media="print"/.test(h) ? h.replace(re, (a, u) => "<noscript><link rel=\"stylesheet\" href=\"" + u + "\"></noscript>") : h; };
 const SKIP = new Set([".git", ".github", "github", ".vercel", "node_modules", "dist", "api", "scripts", "_pages", "package.json", "prerender.js"]);
@@ -66,8 +72,8 @@ function matchesHtml(data) {
   return ev ? "<div class=\"group\"><div class=\"rows\">" + ev + "</div></div>" : "";
 }
 // Best-effort top-scorers table from ESPN's "leaders" endpoint (shape varies by league and is not guaranteed
-// to exist for every competition). Returns "" when there is nothing usable, so noLoading()'s PH fallback for
-// SCORERS takes over instead of ever shipping "Loading...".
+// to exist for every competition). Returns "" when there is nothing usable, which now makes the caller
+// remove the whole top-scorers column instead of ever shipping "Loading..." or a placeholder sentence.
 function scorersHtml(data) {
   const cats = (data && data.leaders) || [];
   const goals = cats.find((c) => /goal/i.test((c && (c.name || c.displayName)) || "")) || cats[0];
@@ -79,6 +85,14 @@ function scorersHtml(data) {
     return "<tr><td class=\"c\">" + esc(i + 1) + "</td><td>" + esc(ath.displayName || ath.shortName || "") + "</td><td>" + esc(tm) + "</td><td class=\"pts\">" + esc(val) + "</td></tr>";
   };
   return "<div class=\"kpnews-scorers\"><table class=\"kpnews-scorers-t\"><thead><tr><th>#</th><th>Player</th><th>Team</th><th>Goals</th></tr></thead><tbody>" + rows.map(line).join("") + "</tbody></table></div>";
+}
+// Removes the whole top-scorers column (<div id="kpscorers">...</div>) from this page's HTML. Used only
+// when scorersHtml() (or the ESPN "leaders" request itself) came back with nothing usable, so the page never
+// shows an empty heading or a "will appear here soon" sentence for data that may simply not exist for this
+// competition. Matches the exact markup written in saudi-pro-league-live-scores/index.html; a non-greedy
+// match stops at the first "</div></div>" pair, which is the (h3 + #kpnewsScorers) column closing twice.
+function removeScorersColumn(html) {
+  return html.replace(/\s*<div class="kpnews-col" id="kpscorers">[\s\S]*?<\/div>\s*<\/div>/, "\n  </div>");
 }
 // Small SportsEvent array built from the same ESPN scoreboard data already fetched for matchesHtml(), for the
 // page's own JSON-LD block. Returns [] (never throws) when there is nothing to list.
@@ -115,12 +129,24 @@ const watchdog = setTimeout(() => { done("time budget reached, finished with wha
     blogArr = arr; blogHtml = arr.slice(0, 3).map((x) => "<li><a href=\"" + esc(x.url) + "\">" + esc(x.title) + "</a><span>" + esc(x.description) + "</span><small>" + esc(String(x.date).slice(5)) + "</small></li>").join("");
   } catch (e) { blogHtml = ""; }
   let topHtml = "";
-  try { // matches in the next 48 hours across the big leagues, written into the home page
+  try { // matches in the next 48 hours across the big leagues, written into the home page -- UNCHANGED, home page only.
     const yd = (t) => new Date(t).toISOString().slice(0, 10).replace(/-/g, "");
     const LG = [["eng.1", "Premier League"], ["esp.1", "La Liga"], ["ita.1", "Serie A"], ["ger.1", "Bundesliga"], ["fra.1", "Ligue 1"], ["uefa.champions", "Champions League"], ["usa.1", "MLS"]];
     const got = await Promise.all(LG.flatMap((g) => [0, 1, 2].map((d) => getJson("https://site.api.espn.com/apis/site/v2/sports/soccer/" + g[0] + "/scoreboard?dates=" + yd(Date.now() + d * 864e5), 6000).then((x) => ((x.data && x.data.events) || []).map(FX.norm).filter((m) => m && !m.bad && m.state !== "post").map((m) => ({ l: g[1], m }))).catch(() => []))));
     topHtml = CENTRE.top([].concat.apply([], got), Date.now());
   } catch (e) { topHtml = ""; }
+  let next48Items = [];
+  try {
+    // Saudi Pro League page only (KP:NEXT48 marker): matches in the next 48 hours across every competition
+    // the site has a page for. A separate, Saudi-page-specific league list from the home page's LG above --
+    // that array and CENTRE.top() are not touched. Leagues that share a code with the home page's 7 (e.g.
+    // eng.1, usa.1) reuse the exact same memoised ESPN requests above via getJson's MEMO cache, so this adds
+    // no duplicate ESPN calls for those and stays well inside BUDGET.
+    const yd2 = (t) => new Date(t).toISOString().slice(0, 10).replace(/-/g, "");
+    const NEXT48_LG = [["usa.1", "MLS"], ["ksa.1", "Saudi Pro League"], ["eng.1", "Premier League"], ["esp.1", "La Liga"], ["uefa.champions", "Champions League"], ["ita.1", "Serie A"], ["ger.1", "Bundesliga"], ["fra.1", "Ligue 1"], ["uefa.europa", "Europa League"], ["uefa.europa.conf", "Conference League"], ["uefa.nations", "Nations League"], ["esp.copa_del_rey", "Copa del Rey"], ["eng.fa", "FA Cup"], ["fifa.world", "World Cup 2026"]];
+    const got2 = await Promise.all(NEXT48_LG.flatMap((g) => [0, 1, 2].map((d) => getJson("https://site.api.espn.com/apis/site/v2/sports/soccer/" + g[0] + "/scoreboard?dates=" + yd2(Date.now() + d * 864e5), 6000).then((x) => ((x.data && x.data.events) || []).map(FX.norm).filter((m) => m && !m.bad && m.state !== "post").map((m) => ({ l: g[1], m }))).catch(() => []))));
+    next48Items = [].concat.apply([], got2);
+  } catch (e) { next48Items = []; }
   await Promise.all(pages.filter((f) => fs.existsSync(f)).map(async (f) => {
     try {
       let html = fs.readFileSync(f, "utf8");
@@ -144,17 +170,23 @@ const watchdog = setTimeout(() => { done("time budget reached, finished with wha
       // If the dated ESPN requests fail at build time, fall back to what the plain scoreboard already returned.
       const L = ((sb.data && sb.data.events) || []).map(FX.norm).filter((x) => x && !x.bad);
 
-      // New: Saudi Pro League-style additions (filtered Pitchside Notes articles, data insights, BBC Sport
-      // headlines, best-effort top scorers, SportsEvent JSON-LD). Each piece has its own try/catch and logs one
-      // clear console.log line on failure -- no silent catches -- matching this file's existing logging style.
-      // swap() only touches a page that actually has the matching KP:TAG marker, so pages without these markers
-      // (every page except the Saudi Pro League page today) are never touched by any of this.
+      // Saudi Pro League-style additions (filtered Pitchside Notes articles, data insights, BBC Sport
+      // headlines, best-effort top scorers, SportsEvent JSON-LD, and now the Saudi-page-only NEXT48 block).
+      // Each piece has its own try/catch and logs one clear console.log line on failure -- no silent catches
+      // -- matching this file's existing logging style. swap() only touches a page that actually has the
+      // matching KP:TAG marker, so pages without these markers (every page except the Saudi Pro League page
+      // today) are never touched by any of this.
       try {
         if (n.includes("<!--KP:NEWSARTICLES-->")) {
           const kw = /saudi|al[ -]?hilal|al[ -]?nassr|al[ -]?ittihad|al[ -]?ahli|ronaldo/i;
           const mine = blogArr.filter((x) => kw.test(String(x.title) + " " + String(x.description)));
-          const pickArt = (mine.length ? mine : blogArr).slice(0, 3);
-          const artHtml = pickArt.length ? "<ul class=\"kpnews-list\">" + pickArt.map((x) => "<li><a href=\"" + esc(x.url) + "\">" + esc(x.title) + "</a><span>" + esc(x.description) + "</span></li>").join("") + "</ul>" : "";
+          // Up to 5 compact rows (was 3 full-width list items), with a thumbnail when articles.json gives
+          // one (the "image" field -- the same field scripts/kp-editorial.js already reads for the home
+          // page's own "Latest news" kpn-item cards), plus a link to the rest of the Saudi Pro League
+          // coverage on the blog.
+          const pickArt = (mine.length ? mine : blogArr).slice(0, 5);
+          const artRow = (x) => "<li class=\"kpnews-item\"><a href=\"" + esc(x.url) + "\">" + (x.image ? "<img src=\"" + esc(x.image) + "\" alt=\"" + esc(x.title) + "\" width=\"84\" height=\"54\" loading=\"lazy\">" : "") + "<span><b>" + esc(x.title) + "</b><small>" + esc(x.description) + "</small></span></a></li>";
+          const artHtml = pickArt.length ? "<ul class=\"kpnews-list kpnews-compact\">" + pickArt.map(artRow).join("") + "</ul><a class=\"kpnews-viewall\" href=\"https://kickpulse-final.vercel.app/competition/saudi-pro-league/\">View all Saudi Pro League articles &rarr;</a>" : "";
           if (artHtml) n = swap(n, "NEWSARTICLES", artHtml);
           else console.log("ignored error: NEWSARTICLES had no Pitchside Notes articles to show (blog feed empty or unreachable), kept the fallback sentence");
         }
@@ -163,7 +195,7 @@ const watchdog = setTimeout(() => { done("time budget reached, finished with wha
         if (n.includes("<!--KP:NEWSINSIGHTS-->")) {
           const ih = INSIGHTS.insightsHtml(st.data, L, (fxm && fxm[2]) || "the league");
           if (ih) n = swap(n, "NEWSINSIGHTS", ih);
-          else console.log("ignored error: NEWSINSIGHTS had nothing to say (standings/results not available at build time), kept the fallback sentence");
+          else console.log("ignored error: NEWSINSIGHTS had nothing to say (standings/results not available, or fewer than 3 played matches for every team, at build time), kept the fallback sentence");
         }
       } catch (e) { console.log("ignored error: NEWSINSIGHTS build failed:", e && e.message); }
       try {
@@ -182,14 +214,24 @@ const watchdog = setTimeout(() => { done("time budget reached, finished with wha
           const ld = await getJson(b + "site/v2/sports/soccer/" + m[1] + "/leaders", 6000);
           const sh = scorersHtml(ld.data);
           if (sh) n = swap(n, "SCORERS", sh);
-          else console.log("ignored error: SCORERS had no ESPN leaders data for this league at build time, kept the fallback sentence");
+          else { console.log("ignored error: SCORERS had no ESPN leaders data for this league at build time, removing the top-scorers section (no placeholder sentence)"); n = removeScorersColumn(n); }
         }
-      } catch (e) { console.log("ignored error: SCORERS (leaders) fetch failed:", e && e.message); }
+      } catch (e) { console.log("ignored error: SCORERS (leaders) fetch failed, removing the top-scorers section:", e && e.message); n = removeScorersColumn(n); }
       try {
         if (n.includes("<!--KP:SPORTSEVENTS-->")) {
           n = swap(n, "SPORTSEVENTS", JSON.stringify(sportsEventsJson(sb.data)));
         }
       } catch (e) { console.log("ignored error: SPORTSEVENTS JSON-LD build failed:", e && e.message); }
+      try {
+        if (n.includes("<!--KP:NEXT48-->")) {
+          const n48 = NEXT48.html(next48Items, Date.now());
+          if (n48) n = swap(n, "NEXT48", n48);
+          else console.log("ignored error: NEXT48 had no matches in the next 48 hours across the covered competitions at build time, kept the fallback sentence");
+        }
+        if (n.includes("<!--KP:NEXT48LD-->")) {
+          n = swap(n, "NEXT48LD", JSON.stringify(NEXT48.ld(next48Items, Date.now())));
+        }
+      } catch (e) { console.log("ignored error: NEXT48 build failed:", e && e.message); }
 
       const lite = (team) => { const t = (team || "").toLowerCase(), A = L.filter((x) => !t || (x.h.n + " " + x.a.n).toLowerCase().indexOf(t) > -1); return { res: A.filter((x) => x.state === "post").sort((x, y) => y.ms - x.ms), up: A.filter((x) => x.state === "pre").sort((x, y) => x.ms - y.ms), live: A.filter((x) => x.state === "in"), all: A.slice().sort((x, y) => x.ms - y.ms) }; };
       const fx = (await fxP) || (fxm ? lite(fxm[3]) : null);
