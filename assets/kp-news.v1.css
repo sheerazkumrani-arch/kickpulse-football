@@ -1,0 +1,47 @@
+/* KickPulse: new, additive styles for the Saudi Pro League page's compact header, ad placeholder and news
+   sections. All class names below are prefixed kp-head / kp-adslot / kpnews so they cannot collide with any
+   class already used in kickpulse.846a68f1.min.css, kp-leagues.v4.css, kp-theme.v1.css, kp-fx.v1.css or
+   kp-side.v2.css (checked by grepping those files for every name used here -- zero matches). */
+
+.kp-head { padding: 14px 0 10px; }
+.kp-head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.kp-head-h1 { margin: 0; font-size: clamp(20px, 3.2vw, 28px); line-height: 1.15; font-weight: 800; white-space: nowrap; }
+.kp-head-h1 span { font-weight: 600; opacity: .72; }
+.kp-head-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.kp-adslot {
+  margin: 10px 0 16px;
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(0,0,0,.18);
+  border-radius: 10px;
+  background: rgba(0,0,0,.03);
+  color: rgba(0,0,0,.45);
+  font: 600 12px/1 var(--ui-font, inherit);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.kp-adslot span { pointer-events: none; }
+
+.kpnews { padding: 28px 16px; max-width: 1100px; margin: 0 auto; }
+.kpnews-h2 { font-size: 20px; margin: 0 0 12px; }
+.kpnews-h3 { font-size: 15px; margin: 0 0 8px; }
+.kpnews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.kpnews-col { min-width: 0; }
+.kpnews-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.kpnews-list li { border-bottom: 1px solid rgba(0,0,0,.08); padding-bottom: 8px; }
+.kpnews-list a { font-weight: 700; text-decoration: none; }
+.kpnews-list span { display: block; font-size: 13px; opacity: .75; margin-top: 2px; }
+.kpnews-list small { display: block; font-size: 11px; opacity: .55; margin-top: 2px; text-transform: uppercase; letter-spacing: .04em; }
+.kpnews-bbc small { color: #bb1919; }
+.kpnews-insights { list-style: disc; margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+.kpnews-scorers-t { width: 100%; border-collapse: collapse; }
+.kpnews-scorers-t th, .kpnews-scorers-t td { padding: 6px 8px; text-align: left; border-bottom: 1px solid rgba(0,0,0,.08); }
+.kpnews-scorers-t td.c { width: 28px; opacity: .6; }
+.kpnews-scorers-t td.pts { font-weight: 700; text-align: right; }
+
+@media (max-width: 640px) {
+  .kp-head-row { flex-direction: column; align-items: flex-start; }
+}

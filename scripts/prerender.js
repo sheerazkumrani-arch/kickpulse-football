@@ -13,6 +13,8 @@ const VFX = newest("kp-fixtures", 3), VMLS = newest("kp-mls", 1), VSTD = newest(
 const safe = (...ps) => { for (const p of ps) { try { return require(p); } catch (e) { if (e && e.code !== "MODULE_NOT_FOUND") console.log("helper file has an error, skipped:", p, e.message); } } MISSING.push(ps[0]); console.log("helper file missing, skipped:", ps[0]); return null; };
 const ESPN = safe("../api/_espn") || { getJson: () => Promise.resolve({ status: 0, data: null }) };
 const CENTRE = safe("./kp-centre") || { centre: () => "" };
+const INSIGHTS = safe("../assets/kp-insights.v1.js", "../kp-insights.v1.js") || { insightsHtml: () => "" };
+const RSS = safe("../assets/kp-rss.v1.js", "../kp-rss.v1.js") || { headlines: () => Promise.resolve([]) };
 const FX = safe("../assets/kp-fixtures.v" + VFX + ".js", "../assets/kp-fixtures.v3.js", "../kp-fixtures.v3.js") || { collect: () => Promise.resolve(null), norm: () => null, list: () => "", fmtUtc: () => "" };
 if (typeof FX.norm !== "function") FX.norm = () => null; // an older kp-fixtures.v3.js without norm must not break the fallback
 const MLS = safe("../assets/kp-mls.v" + VMLS + ".js", "../assets/kp-mls.v1.js", "../kp-mls.v1.js") || { today: () => ({}), ans: () => "", tbl: () => "", resAns: () => "", resHtml: () => "" };
@@ -37,7 +39,7 @@ const R = path.join(__dirname, ".."), OUT = path.join(R, "dist");
 const OLD_SITE = "https://kickpulse-football.vercel.app", SITE = String(process.env.KP_SITE_URL || OLD_SITE).replace(/\/+$/, "");
 const BUILD_ISO = new Date().toISOString();
 // Text shown in the built HTML instead of "Loading..." when ESPN gave nothing at build time (never claims "no matches").
-const PH = { FXRES: "Recent results are shown when this page opens in your browser.", FXUP: "Upcoming matches are shown when this page opens in your browser.", CLANS: "The current table position is shown when this page opens in your browser.", TDANS: "Today's MLS matches are shown when this page opens in your browser.", STANS: "The current MLS standings are shown when this page opens in your browser.", RESANS: "The latest MLS results are shown when this page opens in your browser." };
+const PH = { FXRES: "Recent results are shown when this page opens in your browser.", FXUP: "Upcoming matches are shown when this page opens in your browser.", CLANS: "The current table position is shown when this page opens in your browser.", TDANS: "Today's MLS matches are shown when this page opens in your browser.", STANS: "The current MLS standings are shown when this page opens in your browser.", RESANS: "The latest MLS results are shown when this page opens in your browser.", NEWSARTICLES: "Pitchside Notes articles for this league will appear here soon.", NEWSINSIGHTS: "Data insights for this league will appear here soon.", NEWSHEADLINES: "Saudi Pro League headlines will appear here soon.", SCORERS: "Top scorer data will appear here soon." };
 const noLoading = (h) => h.replace(/<!--KP:([A-Z]+)-->([\s\S]*?)<!--\/KP:\1-->/g, (all, tag, body) => (PH[tag] && /Loading/i.test(body) ? "<!--KP:" + tag + "-->" + body.replace(/Loading[^<]*/, PH[tag]) + "<!--/KP:" + tag + "-->" : all));
 // Google Fonts was linked twice (async + blocking); keep only the async one plus a noscript copy.
 const oneFont = (h) => { const re = /\n?\s*<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)">/; return /fonts\.googleapis\.com\/css2[^"]*" media="print"/.test(h) ? h.replace(re, (a, u) => "<noscript><link rel=\"stylesheet\" href=\"" + u + "\"></noscript>") : h; };
@@ -62,6 +64,33 @@ function matchesHtml(data) {
     return "<div class=\"m\"><div class=\"st\">" + esc(when) + "</div><div class=\"tm\"><div class=\"t\"><span class=\"nm\">" + esc(h.team.displayName) + "</span></div><div class=\"t\"><span class=\"nm\">" + esc(a.team.displayName) + "</span></div></div><div class=\"sc\"><b>" + (st.state === "pre" ? "vs" : esc(h.score) + " - " + esc(a.score)) + "</b></div></div>";
   }).join("");
   return ev ? "<div class=\"group\"><div class=\"rows\">" + ev + "</div></div>" : "";
+}
+// Best-effort top-scorers table from ESPN's "leaders" endpoint (shape varies by league and is not guaranteed
+// to exist for every competition). Returns "" when there is nothing usable, so noLoading()'s PH fallback for
+// SCORERS takes over instead of ever shipping "Loading...".
+function scorersHtml(data) {
+  const cats = (data && data.leaders) || [];
+  const goals = cats.find((c) => /goal/i.test((c && (c.name || c.displayName)) || "")) || cats[0];
+  const rows = ((goals && goals.leaders) || []).slice(0, 10);
+  if (!rows.length) return "";
+  const line = (r, i) => {
+    const ath = r.athlete || {}, tm = (r.team && (r.team.displayName || r.team.name)) || (ath.team && ath.team.displayName) || "";
+    const val = r.value != null ? r.value : (r.displayValue != null ? r.displayValue : "");
+    return "<tr><td class=\"c\">" + esc(i + 1) + "</td><td>" + esc(ath.displayName || ath.shortName || "") + "</td><td>" + esc(tm) + "</td><td class=\"pts\">" + esc(val) + "</td></tr>";
+  };
+  return "<div class=\"kpnews-scorers\"><table class=\"kpnews-scorers-t\"><thead><tr><th>#</th><th>Player</th><th>Team</th><th>Goals</th></tr></thead><tbody>" + rows.map(line).join("") + "</tbody></table></div>";
+}
+// Small SportsEvent array built from the same ESPN scoreboard data already fetched for matchesHtml(), for the
+// page's own JSON-LD block. Returns [] (never throws) when there is nothing to list.
+function sportsEventsJson(data) {
+  return ((data && data.events) || []).slice(0, 20).map((e) => {
+    const c = (e.competitions && e.competitions[0]) || {}, t = c.competitors || [], h = t.find((x) => x.homeAway === "home") || t[0], a = t.find((x) => x.homeAway === "away") || t[1];
+    if (!h || !a || !h.team || !a.team) return null;
+    const venue = c.venue && c.venue.fullName ? c.venue.fullName : "";
+    const obj = { "@type": "SportsEvent", name: h.team.displayName + " vs " + a.team.displayName, startDate: new Date(e.date).toISOString(), homeTeam: { "@type": "SportsTeam", name: h.team.displayName }, awayTeam: { "@type": "SportsTeam", name: a.team.displayName } };
+    if (venue) obj.location = { "@type": "Place", name: venue };
+    return obj;
+  }).filter(Boolean);
 }
 const swap = (html, tag, body) => body ? html.replace(new RegExp("<!--KP:" + tag + "-->[\\s\\S]*?<!--/KP:" + tag + "-->"), () => body) : html;
 const done = (why) => { console.log("KICKPULSE BUILD SUMMARY: " + why + " | pages with live data: " + ok + " | ESPN requests: " + calls + " (reused " + memoHits + ", skipped after time budget " + overBudget + ") | ESPN answers (status: count): " + JSON.stringify(STAT) + " | missing helper files: " + (MISSING.join(", ") || "none") + " | " + Math.round((Date.now() - T0) / 1000) + " s"); };
@@ -114,6 +143,54 @@ const watchdog = setTimeout(() => { done("time budget reached, finished with wha
       let n = swap(swap(html, "MATCHES", matchesHtml(sb.data)), "TABLE", tableHtml(st.data));
       // If the dated ESPN requests fail at build time, fall back to what the plain scoreboard already returned.
       const L = ((sb.data && sb.data.events) || []).map(FX.norm).filter((x) => x && !x.bad);
+
+      // New: Saudi Pro League-style additions (filtered Pitchside Notes articles, data insights, BBC Sport
+      // headlines, best-effort top scorers, SportsEvent JSON-LD). Each piece has its own try/catch and logs one
+      // clear console.log line on failure -- no silent catches -- matching this file's existing logging style.
+      // swap() only touches a page that actually has the matching KP:TAG marker, so pages without these markers
+      // (every page except the Saudi Pro League page today) are never touched by any of this.
+      try {
+        if (n.includes("<!--KP:NEWSARTICLES-->")) {
+          const kw = /saudi|al[ -]?hilal|al[ -]?nassr|al[ -]?ittihad|al[ -]?ahli|ronaldo/i;
+          const mine = blogArr.filter((x) => kw.test(String(x.title) + " " + String(x.description)));
+          const pickArt = (mine.length ? mine : blogArr).slice(0, 3);
+          const artHtml = pickArt.length ? "<ul class=\"kpnews-list\">" + pickArt.map((x) => "<li><a href=\"" + esc(x.url) + "\">" + esc(x.title) + "</a><span>" + esc(x.description) + "</span></li>").join("") + "</ul>" : "";
+          if (artHtml) n = swap(n, "NEWSARTICLES", artHtml);
+          else console.log("ignored error: NEWSARTICLES had no Pitchside Notes articles to show (blog feed empty or unreachable), kept the fallback sentence");
+        }
+      } catch (e) { console.log("ignored error: NEWSARTICLES build failed:", e && e.message); }
+      try {
+        if (n.includes("<!--KP:NEWSINSIGHTS-->")) {
+          const ih = INSIGHTS.insightsHtml(st.data, L, (fxm && fxm[2]) || "the league");
+          if (ih) n = swap(n, "NEWSINSIGHTS", ih);
+          else console.log("ignored error: NEWSINSIGHTS had nothing to say (standings/results not available at build time), kept the fallback sentence");
+        }
+      } catch (e) { console.log("ignored error: NEWSINSIGHTS build failed:", e && e.message); }
+      try {
+        if (n.includes("<!--KP:NEWSHEADLINES-->")) {
+          const left = BUDGET - (Date.now() - T0);
+          if (left > 4000) {
+            const hl = await RSS.headlines(["saudi pro league", "al hilal", "al nassr", "al ittihad", "al ahli", "ronaldo", "saudi arabia football"], Math.min(6000, left), 3);
+            const hh = hl && hl.length ? "<ul class=\"kpnews-list kpnews-bbc\">" + hl.map((x) => "<li><a href=\"" + esc(x.link) + "\">" + esc(x.title) + "</a><span>" + esc(x.snippet) + "</span><small>BBC Sport</small></li>").join("") + "</ul>" : "";
+            if (hh) n = swap(n, "NEWSHEADLINES", hh);
+            else console.log("ignored error: NEWSHEADLINES found no BBC Sport items matching this league's keywords, kept the fallback sentence");
+          } else { console.log("ignored error: NEWSHEADLINES skipped, over time budget"); }
+        }
+      } catch (e) { console.log("ignored error: BBC RSS fetch failed:", e && e.message); }
+      try {
+        if (n.includes("<!--KP:SCORERS-->")) {
+          const ld = await getJson(b + "site/v2/sports/soccer/" + m[1] + "/leaders", 6000);
+          const sh = scorersHtml(ld.data);
+          if (sh) n = swap(n, "SCORERS", sh);
+          else console.log("ignored error: SCORERS had no ESPN leaders data for this league at build time, kept the fallback sentence");
+        }
+      } catch (e) { console.log("ignored error: SCORERS (leaders) fetch failed:", e && e.message); }
+      try {
+        if (n.includes("<!--KP:SPORTSEVENTS-->")) {
+          n = swap(n, "SPORTSEVENTS", JSON.stringify(sportsEventsJson(sb.data)));
+        }
+      } catch (e) { console.log("ignored error: SPORTSEVENTS JSON-LD build failed:", e && e.message); }
+
       const lite = (team) => { const t = (team || "").toLowerCase(), A = L.filter((x) => !t || (x.h.n + " " + x.a.n).toLowerCase().indexOf(t) > -1); return { res: A.filter((x) => x.state === "post").sort((x, y) => y.ms - x.ms), up: A.filter((x) => x.state === "pre").sort((x, y) => x.ms - y.ms), live: A.filter((x) => x.state === "in"), all: A.slice().sort((x, y) => x.ms - y.ms) }; };
       const fx = (await fxP) || (fxm ? lite(fxm[3]) : null);
       if (fx && fxm) n = swap(swap(n, "FXRES", fx.res.length ? FX.list(fx.res, "res", fxm[2], FX.fmtUtc) : ""), "FXUP", fx.up.length ? FX.list(fx.up, "up", fxm[2], FX.fmtUtc) : "");
