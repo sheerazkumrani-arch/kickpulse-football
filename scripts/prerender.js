@@ -185,7 +185,12 @@ const watchdog = setTimeout(() => { done("time budget reached, finished with wha
           // page's own "Latest news" kpn-item cards), plus a link to the rest of the Saudi Pro League
           // coverage on the blog.
           const pickArt = (mine.length ? mine : blogArr).slice(0, 5);
-          const artRow = (x) => "<li class=\"kpnews-item\"><a href=\"" + esc(x.url) + "\">" + (x.image ? "<img src=\"" + esc(x.image) + "\" alt=\"" + esc(x.title) + "\" width=\"84\" height=\"54\" loading=\"lazy\">" : "") + "<span><b>" + esc(x.title) + "</b><small>" + esc(x.description) + "</small></span></a></li>";
+          // PHASE 2 (design port): added an honest "no image" placeholder box (class kpnews-ph, styled in
+          // assets/kp-news.v1.css) for the real, occurring case where an article has no "image" field --
+          // matching the same placeholder treatment the approved mockup used for this case, rather than
+          // leaving a blank gap or fabricating a thumbnail. The image/title/description data itself is
+          // untouched: still the same x.image / x.title / x.description already read from articles.json.
+          const artRow = (x) => "<li class=\"kpnews-item\"><a href=\"" + esc(x.url) + "\">" + (x.image ? "<img src=\"" + esc(x.image) + "\" alt=\"" + esc(x.title) + "\" width=\"84\" height=\"54\" loading=\"lazy\">" : "<span class=\"kpnews-ph\" aria-hidden=\"true\">IMG</span>") + "<span><b>" + esc(x.title) + "</b><small>" + esc(x.description) + "</small></span></a></li>";
           const artHtml = pickArt.length ? "<ul class=\"kpnews-list kpnews-compact\">" + pickArt.map(artRow).join("") + "</ul><a class=\"kpnews-viewall\" href=\"https://kickpulse-final.vercel.app/competition/saudi-pro-league/\">View all Saudi Pro League articles &rarr;</a>" : "";
           if (artHtml) n = swap(n, "NEWSARTICLES", artHtml);
           else console.log("ignored error: NEWSARTICLES had no Pitchside Notes articles to show (blog feed empty or unreachable), kept the fallback sentence");

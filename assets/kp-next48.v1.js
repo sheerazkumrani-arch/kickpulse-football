@@ -11,11 +11,40 @@
    Time format: reuses the exact UK | ET | PT convention already used by kp-centre.js's own top() function
    (same Intl.DateTimeFormat options, same "weekday day month" prefix stripped off the time string) rather
    than inventing a new one, as asked. The day() label matches kp-centre.js's day() too (Europe/London,
-   full weekday + day + month). */
+   full weekday + day + month).
+
+   PHASE 2 (design port): the markup below was rewritten to the approved "Matchday Radar" visual design
+   (see workspace/artifacts/kickpulse_saudi_mockup/design-preview.html, component 1). Only the HTML output
+   changed -- inWindow()/groupByLeague() (the actual data/grouping logic) are byte-for-byte unchanged from
+   the pre-phase-2 version, per the instruction to wire the new design to the existing real data rather than
+   re-implement any fetching/grouping. Two sub-features shown in the mockup were deliberately NOT ported
+   because the real data this file receives cannot honestly support them, rather than fabricating the
+   missing parts:
+     - The mockup's "Featured match" hero box (with a hand-written "why it matters" sentence per match) is
+       omitted entirely. There is no significance/ranking data available here (no standings position, no
+       "table impact" computation) to honestly pick a featured match or justify any commentary sentence.
+     - The mockup's per-row "why it matters" line is omitted for the same reason.
+     - The mockup's league-pill row ("mdr-tabs") is kept, but purely as a decorative, non-interactive
+       summary of which leagues have a fixture in this window (cursor:default in the CSS, exactly as the
+       mockup itself specified) -- not as a working filter, since wiring real client-side filtering is a
+       JS-interactivity feature, not a markup/CSS port, and was not asked for.
+   Team crests: the mockup used sample inline-coloured initials (clearly labelled as placeholder/sample
+   data in its own comments). The real match objects already carry a real ESPN team logo URL (m.h.l /
+   m.a.l, see assets/kp-fixtures.v4.js's norm()), so the real implementation shows the real crest image
+   when present and falls back to a plain neutral initials badge (no invented colour) only when a team has
+   no logo URL -- more honest than the mockup's own placeholder, not less. */
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const at = (ms, tz) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }).format(ms).replace(",", "");
 const day = (ms) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "long", day: "numeric", month: "long" }).format(ms);
 const z = (ms, tz, lb) => esc(at(ms, tz).replace(/^\w+ \d+ \w+ /, "")) + " " + lb;
+// Short "Sat 27 Dec" date label for the Matchday Radar row's left-hand column (Europe/London, same zone
+// convention already used by day()/z() in this file). Purely a date FORMAT helper, not new data.
+const shortDate = (ms) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short" }).format(ms);
+// Up to 2 initials from a team name, used only as the neutral fallback badge when a team has no real
+// ESPN logo URL -- never an invented brand colour, just the site's own --soft/--mut neutral tones (set in
+// assets/kp-radar.v1.css), matching the "honest placeholder" treatment used elsewhere in this phase.
+const initials = (n) => esc(String(n || "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase());
+const crest = (side) => (side && side.l) ? ('<img class="crest-sm" src="' + esc(side.l) + '" alt="" width="20" height="20" loading="lazy">') : ('<span class="crest-sm ph">' + initials(side && side.n) + "</span>");
 
 // Window: same -1h/+48h convention as kp-centre.js's top().
 function inWindow(items, now) {
@@ -39,28 +68,32 @@ function groupByLeague(items, now) {
   return { order, groups };
 }
 
-// Builds the crawlable, static HTML: one <details>/<summary> per league that actually has a match in the
-// window (a league with nothing in-window is simply not listed -- no padding, no "no matches" row for it),
-// each with compact time + teams rows. Everything is in the plain HTML; no JS is required to see any of it.
+// Builds the crawlable, static HTML in the approved "Matchday Radar" markup: a decorative league-pill
+// summary row, then one <details>/<summary> per league that actually has a match in the window (a league
+// with nothing in-window is simply not listed -- no padding, no "no matches" row for it), each with
+// compact rows (date / teams with real crest or neutral initials / UK+ET+PT time). Everything is in the
+// plain HTML; no JS is required to see any of it.
 function next48Html(items, now) {
   const { order, groups } = groupByLeague(items, now);
   if (!order.length) return "";
+  const tabs = "<div class=\"mdr-tabs\">" + order.map((name) => "<span class=\"mdr-tab\">" + esc(name) + "</span>").join("") + "</div>";
   const rows = (matches) => matches.map((m) => (
-    "<li class=\"kpn48-r\"><span class=\"kpn48-t\">" + z(m.ms, "Europe/London", "UK") + " | " + z(m.ms, "America/New_York", "ET") + " | " + z(m.ms, "America/Los_Angeles", "PT") + "</span>"
-    + "<span class=\"kpn48-d\">" + esc(day(m.ms)) + "</span>"
-    + "<span class=\"kpn48-m\">" + esc(m.h.n) + " vs " + esc(m.a.n) + "</span></li>"
+    "<li class=\"mdr-row\"><div class=\"mdr-row-date\">" + esc(shortDate(m.ms)) + "</div>"
+    + "<div class=\"mdr-row-teams\">" + crest(m.h) + esc(m.h.n) + " <span class=\"vs\">vs</span> " + crest(m.a) + esc(m.a.n) + "</div>"
+    + "<div class=\"mdr-row-time\">" + z(m.ms, "Europe/London", "UK") + "<small>" + z(m.ms, "America/New_York", "ET") + " &middot; " + z(m.ms, "America/Los_Angeles", "PT") + "</small></div></li>"
   )).join("");
   const block = (name, matches, i) => (
-    "<details class=\"kpn48-lg\"" + (i === 0 ? " open" : "") + "><summary>" + esc(name) + " <i>(" + matches.length + ")</i></summary>"
-    + "<ul class=\"kpn48-list\">" + rows(matches) + "</ul></details>"
+    "<details class=\"mdr-lg\"" + (i === 0 ? " open" : "") + "><summary>" + esc(name) + " <i>(" + matches.length + ")</i></summary>"
+    + "<ul class=\"mdr-list\">" + rows(matches) + "</ul></details>"
   );
   const body = order.map((name, i) => block(name, groups[name], i)).join("");
   const covered = order.join(", ");
-  return "<div class=\"kpn48-groups\">" + body + "</div><p class=\"kpn48-note\">Leagues with a fixture in this window right now: " + esc(covered) + ". Refreshed whenever the site is rebuilt.</p>";
+  return tabs + "<div class=\"mdr-groups\">" + body + "</div><p class=\"mdr-note\">Leagues with a fixture in this window right now: " + esc(covered) + ". Refreshed whenever the site is rebuilt.</p>";
 }
 
 // Separate ItemList JSON-LD (its own <script> tag, not merged into the page's existing JSON-LD blocks),
 // one ListItem per fixture actually in the window. Never throws; returns [] when there is nothing to list.
+// Unchanged by phase 2 (JSON-LD is data, not visual design).
 function next48Ld(items, now) {
   const { order, groups } = groupByLeague(items, now);
   const out = [];

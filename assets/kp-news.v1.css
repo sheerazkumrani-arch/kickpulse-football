@@ -99,3 +99,90 @@
 body[data-league="ksa.1"] .kpfx-g { grid-template-columns: 1fr; gap: 10px; }
 body[data-league="ksa.1"] .kpfx-box { box-shadow: none; border-radius: 8px; }
 body[data-league="ksa.1"] .kpfx-r { grid-template-columns: 64px 1fr auto; padding: 7px 12px; font-size: 13px; }
+
+/* ====================================================================================
+   PHASE 2 (design port): visual redesign of the League news block (insights / headlines /
+   scorers), the compact Pitchside Notes articles section, and a CSS-only override of the
+   runtime "no matches" panel -- ported from the APPROVED mockup at
+   workspace/artifacts/kickpulse_saudi_mockup/design-preview.html (components 2 and 3).
+   No markup/class renaming of the real kpnews-* elements was needed for the News block or
+   the compact articles section: every real class name below (.kpnews-col, .kpnews-h3,
+   .kpnews-list, .kpnews-item, .kpnews-insights, .kpnews-scorers-t, .kpnews-bbc) already
+   existed and is simply restyled here. The one genuinely NEW class, .kpnews-ph, is a
+   placeholder thumbnail box for the real, occurring case where a Pitchside Notes article
+   has no "image" field (scripts/prerender.js's artRow() now emits it -- see that file's
+   own comment), matching the "honest placeholder" treatment the mockup itself used rather
+   than fabricating a thumbnail. Checked against kickpulse.846a68f1.min.css, kp-theme.v1.css,
+   kp-leagues.v4.css, kp-fx.v1.css, kp-side.v2.css, kp-cn.v1.css, kp-polish.b2364a22.css and
+   this file's own pre-phase-2 rules: zero collisions (grepped for every new selector).
+   CSS custom properties below (--soft/--line/--ink/--mut/--faint/--brand/--brand-d/--gold/
+   --cond/--shadow) are the same kp-theme.v1.css :root values already cited and reused by
+   the approved mockup; this file loads before kp-theme.v1.css in <head>, same as before
+   phase 2, so these just resolve to kp-theme.v1.css's values the same way every other
+   var(...) reference on this page already does. */
+
+/* ---- League news cards: box look (kpnw2-box pattern), gold left-accent heading ---- */
+.kpnews-col { background: #fff; border: 1px solid var(--line, #d9e2da); border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow, 0 1px 2px rgba(6,42,32,.05)); }
+.kpnews-h3 { border-left: 4px solid var(--gold, #f4b400); padding-left: 10px; font-family: var(--cond, inherit); }
+
+/* ---- Explicit link colours for every link inside the News block / compact articles,
+   per the approved design: normal = brand dark green, hover = same colour + underline,
+   visited = a desaturated purple (keeps AA contrast, stays distinct from unvisited green;
+   the site previously defined no explicit :visited rule anywhere, so this introduces one
+   scoped only to .kpnews, touching no other page's links). ---- */
+.kpnews-list a, .kpnews-item a { color: var(--brand-d, #07694a); }
+.kpnews-list a:visited, .kpnews-item a:visited { color: #6b4fa0; }
+.kpnews-list a:hover, .kpnews-item a:hover { color: var(--brand-d, #07694a); text-decoration: underline; }
+
+/* ---- BBC Sport source chip: the real markup already renders <small>BBC Sport</small>
+   inside .kpnews-bbc -- restyled into a proper chip instead of plain red text. ---- */
+.kpnews-bbc small { display: inline-block; background: #fdecec; color: #bb1919; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: 10.5px; padding: 3px 8px; border-radius: 5px; margin-top: 4px; }
+
+/* ---- Insights list: minor type-scale parity with the new card look (same list-style/gap
+   already in place; font-size is the only real change here). ---- */
+.kpnews-insights { font-size: 13.5px; }
+
+/* ---- Scorers table: consistent spacing/typography with the other two cards in the same
+   row (the approved mockup did not redesign this box specifically -- see
+   VERIFICATION-REPORT-PHASE2.md -- so this is parity polish only, not a new design). ---- */
+.kpnews-scorers-t th { font: 700 11px/1 Inter, sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--mut, #566a61); }
+
+/* ---- Compact Pitchside Notes articles: thumbnail placeholder for articles with no real
+   "image" field (honest diagonal-hatch placeholder, matching the mockup's own .kpce-ph /
+   .kpnw2-ph treatment -- never a fabricated image). ---- */
+.kpnews-ph { width: 84px; height: 54px; border-radius: 4px; flex: none; display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(45deg, #eef1ef, #eef1ef 6px, #e4e9e6 6px, #e4e9e6 12px); font: 700 9px/1.2 Inter, sans-serif; color: #94a3b8; text-align: center; }
+
+/* ====================================================================================
+   PHASE 2: CSS-only restyle of the RUNTIME "no matches" panel injected by
+   assets/app.e2b39741.v14.min.js's NM() function (the real class names .kpnm / .kpnm-h /
+   .kpnm-l / .kpnm-r / .kpnm-b / .kpnm-btn, and the real <span class="pn-dot"> it reuses,
+   were re-confirmed by re-fetching and re-grepping that file for this phase -- see
+   VERIFICATION-REPORT-PHASE2.md). app.e2b39741.v14.min.js itself is NOT modified (hard
+   constraint). Instead this overrides the runtime <style id="kpnm-css"> rules by using the
+   higher-specificity "#list .kpnm..." selectors below (id + class beats that style block's
+   plain single-class selectors regardless of which loads/attaches later in the DOM).
+   This is a PARTIAL restyle, not the full approved "kpce" empty-state design: the approved
+   mockup's kpce layout assumes a "next fixture" highlight chip and per-article thumbnails
+   that NM() does not compute or render, and reorders results-before-articles where NM()
+   always renders articles-before-results. None of that can be achieved with CSS alone
+   without changing what NM() outputs. See VERIFICATION-REPORT-PHASE2.md and
+   README-DEPLOY-PHASE2.md for the full explanation of what was and was not achieved here,
+   and exactly what a minimal, separately-approved change to that JS file would need to add. */
+#list .kpnm { border: 1px solid var(--line, #d9e2da); border-radius: 16px; padding: 16px 18px; background: #fff; box-shadow: var(--shadow, 0 1px 2px rgba(6,42,32,.05)); animation: none; }
+#list .kpnm-h { display: flex; align-items: center; gap: 8px; font: 800 16px/1.3 var(--cond, inherit); letter-spacing: .01em; color: var(--ink, #0d2b21); }
+#list .kpnm-h .pn-dot { width: 9px; height: 9px; background: var(--brand, #0b8f63); }
+#list .kpnm p { margin: 8px 0 12px; color: var(--mut, #566a61); font-size: 14px; line-height: 1.5; }
+#list .kpnm h4 { margin: 14px 0 6px; font: 800 11px/1 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--brand-d, #07694a); }
+#list .kpnm-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#list .kpnm-l li { background: #fff; border: 1px solid var(--line, #d9e2da); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; }
+#list .kpnm-l a { font-weight: 800; color: var(--brand-d, #07694a); text-decoration: none; font-size: 15px; }
+#list .kpnm-l a:hover { text-decoration: underline; }
+#list .kpnm-l span { color: var(--mut, #566a61); font-size: 13px; }
+#list .kpnm-l small { color: var(--faint, #8a9b92); font-size: 12px; }
+#list .kpnm-r { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line, #d9e2da); border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; font-size: 14px; font-weight: 700; color: var(--ink, #0d2b21); }
+#list .kpnm-r small { margin-left: auto; color: var(--faint, #8a9b92); font-weight: 600; font-size: 12px; }
+#list .kpnm-r .crest { width: 20px; height: 20px; }
+#list .kpnm-b { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: var(--mut, #566a61); }
+#list .kpnm-btn { background: var(--brand, #0b8f63); color: #fff !important; text-decoration: none; font-weight: 800; font-size: 14px; padding: 9px 18px; border-radius: 999px; animation: none; }
+#list .kpnm-btn:hover { background: var(--brand-d, #07694a); }
+@media (prefers-reduced-motion: reduce) { #list .kpnm, #list .kpnm-btn { animation: none; } }
