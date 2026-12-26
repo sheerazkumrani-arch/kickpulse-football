@@ -7,6 +7,14 @@
 // topHtml/CENTRE.top block below is completely untouched), cleanly removes the top-scorers section instead of
 // leaving a placeholder sentence when ESPN has no usable leaders data, and gives the Pitchside Notes articles
 // block thumbnails + a "view all" link. See assets/CHANGES-KICKPULSE.txt and VERIFICATION-REPORT-V3.md for detail.
+// Update 22 (home page rollout): the home page's own "next 48 hours" block described in Update 21 above
+// (the 7-league LG array feeding kp-centre.js's CENTRE.top()) is REPLACED below by a home-page-only
+// KP:HOMENEXT48 / KP:HOMENEXT48LD block that reuses the exact same all-competitions league list and the
+// same generic assets/kp-next48.v1.js html()/ld() functions already shipped for the Saudi Pro League
+// page's KP:NEXT48 block, so the home page now gets the identical "Matchday Radar" card design and the
+// same all-leagues coverage. The Saudi page's own NEXT48_LG / next48Items / KP:NEXT48 code path further
+// down is untouched by this update -- see that block's own comment. kp-centre.js and assets/kp-next48.v1.js
+// themselves are not modified by this update; CENTRE.top() simply has no caller left in this file.
 const fs = require("fs"), path = require("path");
 const T0 = Date.now(), BUDGET = Number(process.env.KP_BUDGET_MS) || 180000; // about 3 minutes for all ESPN calls together
 // Helper files are loaded safely: if one is missing from the repo the build still finishes (that part of the HTML is just not pre-filled).
@@ -128,13 +136,25 @@ const watchdog = setTimeout(() => { done("time budget reached, finished with wha
     const bl = await getJson("https://kickpulse-final.vercel.app/articles.json", 6000), arr = (bl.data && bl.data.articles) || [];
     blogArr = arr; blogHtml = arr.slice(0, 3).map((x) => "<li><a href=\"" + esc(x.url) + "\">" + esc(x.title) + "</a><span>" + esc(x.description) + "</span><small>" + esc(String(x.date).slice(5)) + "</small></li>").join("");
   } catch (e) { blogHtml = ""; }
-  let topHtml = "";
-  try { // matches in the next 48 hours across the big leagues, written into the home page -- UNCHANGED, home page only.
-    const yd = (t) => new Date(t).toISOString().slice(0, 10).replace(/-/g, "");
-    const LG = [["eng.1", "Premier League"], ["esp.1", "La Liga"], ["ita.1", "Serie A"], ["ger.1", "Bundesliga"], ["fra.1", "Ligue 1"], ["uefa.champions", "Champions League"], ["usa.1", "MLS"]];
-    const got = await Promise.all(LG.flatMap((g) => [0, 1, 2].map((d) => getJson("https://site.api.espn.com/apis/site/v2/sports/soccer/" + g[0] + "/scoreboard?dates=" + yd(Date.now() + d * 864e5), 6000).then((x) => ((x.data && x.data.events) || []).map(FX.norm).filter((m) => m && !m.bad && m.state !== "post").map((m) => ({ l: g[1], m }))).catch(() => []))));
-    topHtml = CENTRE.top([].concat.apply([], got), Date.now());
-  } catch (e) { topHtml = ""; }
+  let homeNext48Html = "", homeNext48LdJson = "[]";
+  try {
+    // HOME PAGE ONLY (KP:HOMENEXT48 / KP:HOMENEXT48LD markers, index.html): this replaces the old
+    // 7-league LG array + kp-centre.js CENTRE.top() block with the home page's own copy of the
+    // all-competitions league list, rendered with the exact same "Matchday Radar" card design via
+    // assets/kp-next48.v1.js's existing, unmodified, generic html()/ld() functions -- the same
+    // functions the Saudi Pro League page's KP:NEXT48 block below already uses. HOME_LG is a
+    // separate, home-page-specific copy of the same league list as the Saudi page's own NEXT48_LG
+    // below (same codes, same order) -- intentionally duplicated, not shared, so the Saudi page's
+    // NEXT48_LG / next48Items code path is not touched by this block in any way. Leagues that share
+    // a code with the Saudi list (eng.1, usa.1, ksa.1, ...) reuse the exact same memoised ESPN
+    // requests via getJson's MEMO cache, so this adds no duplicate ESPN calls and stays inside BUDGET.
+    const ydHome = (t) => new Date(t).toISOString().slice(0, 10).replace(/-/g, "");
+    const HOME_LG = [["usa.1", "MLS"], ["ksa.1", "Saudi Pro League"], ["eng.1", "Premier League"], ["esp.1", "La Liga"], ["uefa.champions", "Champions League"], ["ita.1", "Serie A"], ["ger.1", "Bundesliga"], ["fra.1", "Ligue 1"], ["uefa.europa", "Europa League"], ["uefa.europa.conf", "Conference League"], ["uefa.nations", "Nations League"], ["esp.copa_del_rey", "Copa del Rey"], ["eng.fa", "FA Cup"], ["fifa.world", "World Cup 2026"]];
+    const gotHome = await Promise.all(HOME_LG.flatMap((g) => [0, 1, 2].map((d) => getJson("https://site.api.espn.com/apis/site/v2/sports/soccer/" + g[0] + "/scoreboard?dates=" + ydHome(Date.now() + d * 864e5), 6000).then((x) => ((x.data && x.data.events) || []).map(FX.norm).filter((m) => m && !m.bad && m.state !== "post").map((m) => ({ l: g[1], m }))).catch(() => []))));
+    const homeNext48Items = [].concat.apply([], gotHome);
+    homeNext48Html = NEXT48.html(homeNext48Items, Date.now());
+    homeNext48LdJson = JSON.stringify(NEXT48.ld(homeNext48Items, Date.now()));
+  } catch (e) { homeNext48Html = ""; homeNext48LdJson = "[]"; }
   let next48Items = [];
   try {
     // Saudi Pro League page only (KP:NEXT48 marker): matches in the next 48 hours across every competition
@@ -151,7 +171,11 @@ const watchdog = setTimeout(() => { done("time budget reached, finished with wha
     try {
       let html = fs.readFileSync(f, "utf8");
       if (blogHtml && html.includes("<!--KP:BLOG-->")) { html = swap(html, "BLOG", blogHtml); fs.writeFileSync(f, html); ok++; }
-      if (topHtml && f === path.join(OUT, "index.html") && !html.includes("kptop")) { const i = html.indexOf("Football today: how to find the match you want"), j = i > 0 ? html.lastIndexOf("<section", i) : -1; if (j > 0) { html = html.slice(0, j) + topHtml + html.slice(j); fs.writeFileSync(f, html); ok++; } }
+      if (f === path.join(OUT, "index.html")) {
+        if (homeNext48Html && html.includes("<!--KP:HOMENEXT48-->")) { html = swap(html, "HOMENEXT48", homeNext48Html); fs.writeFileSync(f, html); ok++; }
+        else if (!homeNext48Html) console.log("ignored error: HOMENEXT48 had no matches in the next 48 hours across the covered competitions at build time, kept the fallback sentence");
+        if (html.includes("<!--KP:HOMENEXT48LD-->")) { html = swap(html, "HOMENEXT48LD", homeNext48LdJson); fs.writeFileSync(f, html); ok++; }
+      }
       const m = html.match(/<body[^>]*data-league="([a-z0-9._-]+)"/);
       if (!m) return;
       const b = "https://site.api.espn.com/apis/";

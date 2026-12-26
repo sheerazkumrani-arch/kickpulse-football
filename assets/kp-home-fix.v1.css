@@ -1,0 +1,93 @@
+/* KickPulse home page: CSS-ONLY fixes for runtime UI issues produced by assets/app.e2b39741.v14.min.js
+   (that JS file is a hard "do not touch" constraint -- see README-DEPLOY-HOMEPAGE-FIX.md). Nothing here
+   changes any behaviour, retry logic, or network call; it only restyles markup the JS already emits,
+   reusing the real colours/radii/shadows already established by kickpulse.846a68f1.min.css and
+   kp-theme.v1.css. Linked only from the home page's <head>, after kp-leagues.v4.css and kp-theme.v1.css,
+   so these few, deliberate refinements win the normal CSS cascade without editing either file.
+
+   Class/id names were confirmed by reading the real, current assets/app.e2b39741.v14.min.js (grepped for
+   "Could not refresh", "Reconnecting", "Next matches" -- see VERIFICATION-REPORT-HOMEPAGE-FIX.md for the
+   exact matched strings). Zero collisions: grepped against every real stylesheet already linked on any
+   page (kickpulse.846a68f1.min.css, kp-theme.v1.css, kp-leagues.v4.css, kp-side.v2.css,
+   kp-polish.b2364a22.css, league-table.dc4fb3ad.css, kp-fx.v1.css, kp-cn.v1.css, kp-news.v1.css,
+   kp-radar.v1.css) -- see VERIFICATION-REPORT-HOMEPAGE-FIX.md for the exact check performed.
+
+   NOTE on scope: the "Next matches" panel (.kpnx-wrap / #kpNext / .kpfx-box / .kpfx-r / .kpfx-t /
+   .kpfx-k) needed NO new CSS at all here. Those exact class names are already fully styled, as real
+   cards, in assets/kp-fx.v1.css (the same file every league page, e.g. the Saudi Pro League page, already
+   uses for its own "results and upcoming matches" rows) -- the home page just never linked that
+   stylesheet, so the panel fell back to a couple of leftover partial rules in kp-theme.v1.css (only
+   border-radius and hover colour, no grid/padding/border) and rendered as plain, unstyled rows. The fix
+   for that part is the new <link rel="stylesheet" href="/assets/kp-fx.v1.css"> added to index.html's
+   <head> -- see README-DEPLOY-HOMEPAGE-FIX.md. assets/kp-fx.v1.css itself is NOT modified. */
+
+/* FIX 1 -- stale-scores banner ("Could not refresh just now (...). Showing the last scores from ...
+   Retrying automatically."). It already inherits a reasonable amber card look (border, background,
+   radius, padding) from kickpulse.846a68f1.min.css / kp-leagues.v4.css / kp-theme.v1.css, so those
+   properties are intentionally left alone here. The markup is a single <div class="notice"> with no
+   sub-elements, so there is nothing to restructure -- a touch more depth (shadow) and a small warning
+   icon for clarity/scannability are the only further additions a CSS-only change can make here. Why the
+   refresh itself fails is out of scope (that is the JS file's retry logic, not touched here). */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  box-shadow: var(--shadow, 0 1px 2px rgba(15,23,42,.04), 0 6px 20px rgba(15,23,42,.05));
+}
+.notice::before {
+  content: "\26A0";
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fde68a;
+  color: #92400e;
+  font-size: 12px;
+  line-height: 1;
+  margin-top: 1px;
+}
+
+/* FIX 2 -- the "Reconnecting..." / "Connecting..." / "ESPN feed connected" pill (#kpConn) that the JS
+   inserts next to the existing "X live now" pill (#livePill) in the header. The JS only ever ADDS this
+   pill as a sibling of #livePill -- it never hides or removes #livePill -- but the header row (.wrap.bar)
+   has no flex-wrap and only a 12px gap for what used to be logo + search + one pill + refresh button, so
+   on narrower screens the two same-height pills, the search box and the refresh button compete for the
+   same single row and the layout reads as if one pill "replaced" the other rather than sitting beside
+   it. This is a pure layout/spacing issue, fixed entirely with flex rules; nothing the JS renders,
+   toggles or polls is changed. */
+#livePill, #kpConn.pill {
+  flex: 0 0 auto;
+}
+#kpConn.pill {
+  margin-left: 2px;
+}
+#kpConn.pill .dot {
+  background: var(--brand, #059669);
+}
+#kpConn.pill.warn .dot {
+  background: #f59e0b;
+}
+@media (max-width: 640px) {
+  .wrap.bar {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    row-gap: 8px;
+  }
+  .wrap.bar .search {
+    order: 4;
+    flex: 1 1 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+  #livePill, #kpConn.pill {
+    order: 2;
+  }
+  #refresh.icon {
+    order: 3;
+    margin-left: auto;
+  }
+}
